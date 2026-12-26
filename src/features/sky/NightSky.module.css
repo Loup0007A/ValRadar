@@ -125,10 +125,15 @@
   display: block;
 }
 
+/* Les noms passent devant les étoiles voisines. */
+.named {
+  z-index: 1;
+}
+
 .star:hover,
 .star:focus-within,
 .target {
-  z-index: 1;
+  z-index: 2;
 }
 
 .star a:hover::before {
