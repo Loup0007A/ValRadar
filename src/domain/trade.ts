@@ -1,0 +1,38 @@
+import type { History, Item } from './types';
+
+export type Traded = Item & { history: History };
+
+const isTraded = (item: Item): item is Traded => item.history !== null;
+
+/** Argent échangé en 7 jours dans les shops. */
+export const turnover = ({ history }: Traded): number => history.median * history.volume;
+
+export function topSelling(items: readonly Item[], count: number): Traded[] {
+  return items
+    .filter(isTraded)
+    .sort((a, b) => turnover(b) - turnover(a))
+    .slice(0, count);
+}
+
+export interface Shortage {
+  item: Traded;
+  /** Jours avant rupture au rythme de la semaine ; 0 si tous les shops sont vides. */
+  daysLeft: number;
+}
+
+/** En dessous, une ou deux ventes isolées passeraient pour une vraie demande. */
+const MIN_SALES = 3;
+const MAX_DAYS_LEFT = 7;
+
+/** Objets qui se vendent mais dont les shops seront vides sous une semaine : bons à mettre en vente. */
+export function findShortages(items: readonly Item[]): Shortage[] {
+  return items
+    .filter(isTraded)
+    .filter(({ history }) => history.sales >= MIN_SALES)
+    .map((item) => {
+      const stock = item.sellers.reduce((sum, { quantity }) => sum + quantity, 0);
+      return { item, daysLeft: stock / (item.history.volume / 7) };
+    })
+    .filter(({ daysLeft }) => daysLeft < MAX_DAYS_LEFT)
+    .sort((a, b) => turnover(b.item) - turnover(a.item));
+}

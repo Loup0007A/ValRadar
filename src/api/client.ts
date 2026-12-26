@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import {
   auctionSchema,
+  boardEntriesSchema,
+  boardListSchema,
+  guildListSchema,
+  guildSchema,
   playerSchema,
   shopPriceSchema,
   shopSchema,
@@ -71,4 +75,24 @@ export const fetchAuctions = (signal?: AbortSignal): Promise<ApiAuction[]> =>
 
 export async function fetchPlayer(name: string, signal?: AbortSignal): Promise<ApiPlayer> {
   return playerSchema.parse(await get(`/playerinfo/players/${encodeURIComponent(name)}`, signal));
+}
+
+export async function fetchBoardIds(): Promise<string[]> {
+  const { boards } = boardListSchema.parse(await get('/leaderboard/boards?limit=100'));
+  return boards.map(({ id }) => id);
+}
+
+/** L'API s'arrête aux 100 premiers joueurs de chaque classement. */
+export async function fetchBoardPlayers(boardId: string): Promise<string[]> {
+  const path = `/leaderboard/boards/${encodeURIComponent(boardId)}/entries?limit=100`;
+  return boardEntriesSchema.parse(await get(path)).entries.map(({ playerName }) => playerName);
+}
+
+export async function fetchGuildIds(): Promise<string[]> {
+  return guildListSchema.parse(await get('/guild/guilds?limit=100')).guilds.map(({ id }) => id);
+}
+
+export async function fetchGuildPlayers(guildId: string): Promise<string[]> {
+  const guild = guildSchema.parse(await get(`/guild/guilds/${encodeURIComponent(guildId)}`));
+  return guild.members.list.map(({ player }) => player);
 }

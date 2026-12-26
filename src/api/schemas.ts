@@ -23,6 +23,8 @@ export const shopPriceSchema = z.object({
   itemKey: z.string(),
   sales7d: z.number().nullable(),
   volume7d: z.number().nullable(),
+  average24h: z.number().nullable(),
+  average7d: z.number().nullable(),
   median7d: z.number().nullable(),
   /** Bornes des offres d'achat et de vente en stock ; 0 sans offre. */
   currentLowestPrice: z.number().nullable(),
@@ -52,6 +54,15 @@ export const playerSchema = z.object({
   money: z.number().nullable(),
   playtime: z.object({ recordedSeconds: z.number().nullable() }),
   guild: z.object({ name: z.string().nullable() }).nullable(),
+});
+
+export const boardListSchema = z.object({ boards: z.array(z.object({ id: z.string() })) });
+export const boardEntriesSchema = z.object({
+  entries: z.array(z.object({ playerName: z.string() })),
+});
+export const guildListSchema = z.object({ guilds: z.array(z.object({ id: z.string() })) });
+export const guildSchema = z.object({
+  members: z.object({ list: z.array(z.object({ player: z.string() })) }),
 });
 
 export type ApiShop = z.infer<typeof shopSchema>;

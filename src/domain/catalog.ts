@@ -39,19 +39,24 @@ export function buildCatalog(
   }
 
   const pricesByMaterial = Map.groupBy(prices, (price) => price.itemKey.split(':', 1)[0] ?? '');
+  const namesByMaterial = Map.groupBy(groups.values(), (group) => group.material.toLowerCase());
   const items = [...groups.values()]
-    .map((group) => toItem(group, pricesByMaterial.get(group.material.toLowerCase()) ?? []))
+    .map((group) => {
+      const material = group.material.toLowerCase();
+      const isOnlyName = namesByMaterial.get(material)?.length === 1;
+      return toItem(group, pricesByMaterial.get(material) ?? [], isOnlyName);
+    })
     .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
 
   return { items, byId: new Map(items.map((item) => [item.id, item])) };
 }
 
-function toItem(group: Group, prices: readonly ApiShopPrice[]): Item {
+function toItem(group: Group, prices: readonly ApiShopPrice[], isOnlyName: boolean): Item {
   const active = group.shops.filter((shop) => shop.remainingStock > 0);
   const sellers = active.filter((shop) => shop.type === 'sell').map(shopToOffer);
   const buyers = active.filter((shop) => shop.type === 'buy').map(shopToOffer);
   const auctions = group.auctions.map(auctionToOffer);
-  const { identity, history } = identify(active, prices);
+  const { identity, history } = identify(active, prices, isOnlyName);
 
   return {
     id: group.id,
@@ -81,8 +86,17 @@ function toItem(group: Group, prices: readonly ApiShopPrice[]): Item {
 function identify(
   active: readonly ApiShop[],
   prices: readonly ApiShopPrice[],
+  isOnlyName: boolean,
 ): { identity: Identity; history: History | null } {
-  if (active.length === 0 || prices.length === 0) return { identity: 'unknown', history: null };
+  if (active.length === 0) {
+    // Tous les shops sont vides, donc aucune borne à comparer. Reste le cas sans ambiguïté : un seul
+    // nom et une seule clé pour ce matériau.
+    const [only, ...others] = prices;
+    return only && isOnlyName && others.length === 0
+      ? { identity: 'same', history: toHistory(only) }
+      : { identity: 'unknown', history: null };
+  }
+  if (prices.length === 0) return { identity: 'unknown', history: null };
 
   const unitPrices = active.map(shopUnitPrice);
   const lowest = Math.min(...unitPrices);
@@ -99,9 +113,21 @@ function identify(
   return { identity: 'same', history: matches[0] ? toHistory(matches[0]) : null };
 }
 
-function toHistory({ median7d, sales7d, volume7d }: ApiShopPrice): History | null {
+function toHistory({
+  median7d,
+  average7d,
+  average24h,
+  sales7d,
+  volume7d,
+}: ApiShopPrice): History | null {
   if (median7d === null || !sales7d) return null;
-  return { median: median7d, sales: sales7d, volume: volume7d ?? sales7d };
+  return {
+    median: median7d,
+    average: average7d ?? median7d,
+    average24h,
+    sales: sales7d,
+    volume: volume7d ?? sales7d,
+  };
 }
 
 const shopUnitPrice = (shop: ApiShop): number => shop.price / shop.stackAmount;

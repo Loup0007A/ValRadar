@@ -23,8 +23,12 @@ export interface Offer {
  */
 export type Identity = 'same' | 'mixed' | 'unknown';
 
+/** Ventes en shop des 7 derniers jours. */
 export interface History {
   median: number;
+  /** Prix moyen sur 7 jours et sur 24 h, ce dernier null sans vente dans la journée. */
+  average: number;
+  average24h: number | null;
   sales: number;
   volume: number;
 }

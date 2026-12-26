@@ -31,6 +31,8 @@ export function shopPrice(
     itemKey,
     sales7d: 0,
     volume7d: 0,
+    average24h: null,
+    average7d: null,
     median7d: null,
     currentLowestPrice: offerPrices.length > 0 ? Math.min(...offerPrices) : 0,
     currentHighestPrice: offerPrices.length > 0 ? Math.max(...offerPrices) : 0,

@@ -4,3 +4,4 @@ coverage
 .netlify
 *.local
 .DS_Store
+archive

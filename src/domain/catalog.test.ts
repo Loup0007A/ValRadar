@@ -42,7 +42,13 @@ describe('buildCatalog', () => {
       [],
     );
     expect(item.identity).toBe('same');
-    expect(item.history).toEqual({ median: 11, sales: 20, volume: 300 });
+    expect(item.history).toEqual({
+      median: 11,
+      average: 11,
+      average24h: null,
+      sales: 20,
+      volume: 300,
+    });
     expect(item.estimate).toMatchObject({ price: 11, confidence: 'high', basis: 'history' });
   });
 
