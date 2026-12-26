@@ -5,12 +5,36 @@
   align-items: start;
 }
 
+/* Couvercle entrouvert, avec sa serrure. */
+.lid {
+  position: relative;
+  height: 3.2rem;
+  background: linear-gradient(#a9793f 6px, #8a6234 6px 60%, #6d4a24 60%);
+  box-shadow:
+    inset 4px 4px 0 #c9973f,
+    inset -4px 0 0 #3c2811;
+}
+
+.lid::after {
+  position: absolute;
+  top: 1.7rem;
+  left: 50%;
+  width: 28px;
+  height: 36px;
+  background:
+    linear-gradient(#3a4642 0 0) 50% 55% / 8px 12px no-repeat,
+    linear-gradient(#dfe6e2 6px, #9aa7a1 6px);
+  box-shadow: 0 0 0 4px #3c2811;
+  content: '';
+  translate: -50% 0;
+}
+
 /* Le coffre reprend les bruns du bois pour se détacher des panneaux. */
 .chest {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 3px;
-  padding: clamp(0.5rem, 2vw, 1.1rem);
+  padding: 1.7rem clamp(0.5rem, 2vw, 1.1rem) clamp(0.5rem, 2vw, 1.1rem);
   background: #6d4a24;
   box-shadow:
     inset 4px 4px 0 #a9793f,
@@ -45,12 +69,6 @@
   font-size: 0.72rem;
   font-weight: 650;
   white-space: nowrap;
-}
-
-.slider {
-  width: 100%;
-  height: 2rem;
-  accent-color: var(--chart);
 }
 
 .choices {

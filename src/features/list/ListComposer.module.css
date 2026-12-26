@@ -1,0 +1,30 @@
+.composer {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.text {
+  min-height: 6rem;
+  font-size: 1.05rem;
+  resize: vertical;
+}
+
+.preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.preview li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.2rem 0.7rem;
+  background: var(--slot);
+  box-shadow: var(--bevel-in);
+}
+
+.preview .unknown {
+  color: var(--bad);
+}

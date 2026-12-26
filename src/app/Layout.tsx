@@ -5,6 +5,7 @@ import { useMe } from '@/features/me/meStore';
 import { SearchDialog } from '@/features/search/SearchDialog';
 import { useWatchNotifications, useWatchStatuses } from '@/features/watch/useWatchStatuses';
 import { PlayerHead } from '@/components/PlayerLink';
+import { useRestockNotifications, useShoppingPlan } from '@/features/list/useShoppingPlan';
 import { useShoppingList } from '@/features/list/shoppingListStore';
 import { formatTime, plural } from '@/lib/format';
 import ui from '@/styles/ui.module.css';
@@ -24,6 +25,7 @@ export function Layout() {
   const me = useMe();
   const statuses = useWatchStatuses();
   useWatchNotifications(statuses);
+  useRestockNotifications(useShoppingPlan());
   const alertCount = statuses.filter(({ isTriggered }) => isTriggered).length;
   const { dataUpdatedAt } = useMarket();
 

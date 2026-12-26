@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type RefObject } from 'react';
+import { PixelIcon } from '@/components/pixel/PixelIcon';
 import type { Island } from '@/domain/archipelago';
 import { formatCompactMoney, plural } from '@/lib/format';
+import { isNight } from '@/lib/daylight';
 import { getSeason } from '@/lib/season';
 import ui from '@/styles/ui.module.css';
 import { Boat } from './Boat';
@@ -11,7 +13,6 @@ import styles from './World.module.css';
 const WORLD = { width: 900, height: 620 };
 /** Des agrandissements entiers gardent des pixels nets. */
 const ZOOMS = [1, 2, 3];
-const SECONDS_PER_STOP = 3;
 
 interface WorldProps {
   islands: readonly Island[];
@@ -19,14 +20,13 @@ interface WorldProps {
   found: readonly Island[] | null;
   selected: Island | null;
   badges: ReadonlyMap<string, string> | null;
-  /** Commerçants à relier, dans l'ordre de visite. */
-  route: readonly string[];
   onSelect: (name: string) => void;
 }
 
-export function World({ islands, found, selected, badges, route, onSelect }: WorldProps) {
+export function World({ islands, found, selected, badges, onSelect }: WorldProps) {
   const frame = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(() => (window.innerWidth < 700 ? 1 : 2));
+  const [night, setNight] = useState(() => isNight(new Date()));
   const [viewport, updateViewport] = useViewport(frame);
   const [width, height] = [WORLD.width * zoom, WORLD.height * zoom];
   const focus = selected ?? found?.[0];
@@ -34,8 +34,8 @@ export function World({ islands, found, selected, badges, route, onSelect }: Wor
 
   const sprites = useMemo(() => {
     const snow = getSeason(new Date()) === 'christmas';
-    return new Map(islands.map((island) => [island, drawIsland(island, snow)]));
-  }, [islands]);
+    return new Map(islands.map((island) => [island, drawIsland(island, { snow, night })]));
+  }, [islands, night]);
 
   const centerOn = (x: number, y: number, behavior: ScrollBehavior) => {
     const element = frame.current;
@@ -49,13 +49,8 @@ export function World({ islands, found, selected, badges, route, onSelect }: Wor
     centerOn(focusX, focusY, prefersReducedMotion() ? 'auto' : 'smooth');
   }, [focusX, focusY, zoom]);
 
-  const stops = route.flatMap(
-    (name) => islands.find(({ merchant }) => merchant.name === name) ?? [],
-  );
-  const path = `M${stops.map(({ x, y }) => `${x * width} ${y * height}`).join('L')}`;
-
   return (
-    <div className={styles.map}>
+    <div className={styles.map} data-night={night}>
       <div
         className={styles.frame}
         ref={frame}
@@ -68,7 +63,6 @@ export function World({ islands, found, selected, badges, route, onSelect }: Wor
             <Boat size={12 * zoom} />
             <Boat size={12 * zoom} />
           </div>
-          {stops.length > 1 && <Route path={path} stops={stops.length} zoom={zoom} />}
           <ul>
             {islands.map((island) => {
               const { merchant, x, y } = island;
@@ -111,7 +105,18 @@ export function World({ islands, found, selected, badges, route, onSelect }: Wor
           </ul>
         </div>
       </div>
-      <div className={styles.zoom} role="group" aria-label="Zoom">
+      <div className={styles.zoom} role="group" aria-label="Affichage">
+        <button
+          type="button"
+          className={ui.buttonQuiet}
+          aria-label={night ? 'Passer au jour' : 'Passer à la nuit'}
+          title={night ? 'Passer au jour' : 'Passer à la nuit'}
+          onClick={() => {
+            setNight(!night);
+          }}
+        >
+          <PixelIcon name={night ? 'moon' : 'sun'} color={night ? '#cfdcf5' : '#f2c65a'} />
+        </button>
         {ZOOMS.map((value) => (
           <button
             key={value}
@@ -129,31 +134,12 @@ export function World({ islands, found, selected, badges, route, onSelect }: Wor
       <MiniMap
         islands={islands}
         found={found}
-        route={stops}
         viewport={viewport}
         onTravel={(x, y) => {
           centerOn(x, y, 'auto');
         }}
       />
     </div>
-  );
-}
-
-function Route({ path, stops, zoom }: { path: string; stops: number; zoom: number }) {
-  return (
-    <svg className={styles.route} aria-hidden>
-      <path d={path} />
-      {!prefersReducedMotion() && (
-        <g>
-          <Boat size={16 * zoom} />
-          <animateMotion
-            path={path}
-            dur={`${stops * SECONDS_PER_STOP}s`}
-            repeatCount="indefinite"
-          />
-        </g>
-      )}
-    </svg>
   );
 }
 

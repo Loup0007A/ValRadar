@@ -21,7 +21,7 @@ export interface Resale {
 }
 
 /** Offres nettement sous le prix estimé, hors estimations fragiles. */
-export function findBargains(items: readonly Item[]): Bargain[] {
+export function findBargains(items: readonly Item[], minDiscount = MIN_DISCOUNT): Bargain[] {
   return items
     .flatMap((item) => {
       const { estimate } = item;
@@ -36,7 +36,7 @@ export function findBargains(items: readonly Item[]): Bargain[] {
         discount: 1 - offer.unitPrice / estimate.price,
       }));
     })
-    .filter(({ discount }) => discount >= MIN_DISCOUNT)
+    .filter(({ discount }) => discount >= minDiscount)
     .sort((a, b) => b.discount - a.discount);
 }
 

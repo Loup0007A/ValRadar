@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { isInside, rotate, SIDE, toIndex, type Build, type Cell } from '@/domain/workshop';
-import { drawFloor, renderBuild, SCENE, targetAt, type Ghost } from './scene';
+import { drawFloor, renderBuild, SCENE, targetAt, type Ghost, type View } from './scene';
 import styles from './Stage.module.css';
 
 export const ERASER = 'gomme';
 
 interface StageProps {
   build: Build;
-  quarters: number;
+  view: View;
+  /** Reflète chaque geste de l'autre côté de l'île. */
+  mirrored?: boolean;
   /** Lettre du bloc choisi, ou la gomme. Null pour une île qu'on ne peut que regarder. */
   tool: string | null;
-  onEdit: (cell: Cell, letter: string | null) => void;
+  onEdit: (cells: Cell[], letter: string | null) => void;
 }
 
 const MOVES: Record<string, Cell> = {
@@ -22,24 +24,35 @@ const MOVES: Record<string, Cell> = {
   PageDown: { x: 0, y: 0, z: -1 },
 };
 
-export function Stage({ build, quarters, tool, onEdit }: StageProps) {
+const withMirror = (cell: Cell, mirrored: boolean): Cell[] => {
+  const twin = { ...cell, x: SIDE - 1 - cell.x };
+  return mirrored ? [cell, twin] : [cell];
+};
+
+export function Stage({ build, view, mirrored = false, tool, onEdit }: StageProps) {
+  const { quarters } = view;
   const canvas = useRef<HTMLCanvasElement>(null);
   const [cursor, setCursor] = useState<Cell | null>(null);
   const isErasing = tool === ERASER;
 
   // Le bloc fantôme ne doit pas gêner la visée : on vise dans un rendu qui ne le contient pas.
-  const base = useMemo(() => renderBuild(build, quarters, null), [build, quarters]);
+  const base = useMemo(() => renderBuild(build, view), [build, view]);
 
   useEffect(() => {
     const context = canvas.current?.getContext('2d');
     if (!context) return;
-    const ghost: Ghost | null =
-      cursor && tool && isInside(cursor)
-        ? { cell: cursor, kind: isErasing ? 'erase' : 'place', letter: tool }
-        : null;
-    context.putImageData((ghost ? renderBuild(build, quarters, ghost) : base).image, 0, 0);
+    const ghosts =
+      cursor && tool
+        ? withMirror(cursor, mirrored).map((cell): Ghost => ({
+            cell,
+            kind: isErasing ? 'erase' : 'place',
+            letter: tool,
+          }))
+        : [];
+    const { image } = ghosts.length > 0 ? renderBuild(build, view, ghosts) : base;
+    context.putImageData(image, 0, 0);
     if (tool) drawFloor(context);
-  }, [base, build, quarters, cursor, tool, isErasing]);
+  }, [base, build, view, cursor, tool, mirrored, isErasing]);
 
   const aim = (event: MouseEvent<HTMLCanvasElement>): Cell | null => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -50,7 +63,10 @@ export function Stage({ build, quarters, tool, onEdit }: StageProps) {
     return cell && isInside(cell) ? cell : null;
   };
   const apply = (cell: Cell | null) => {
-    if (cell && tool) onEdit(cell, isErasing ? null : tool);
+    if (cell && tool) onEdit(withMirror(cell, mirrored), isErasing ? null : tool);
+  };
+  const erase = (cell: Cell) => {
+    onEdit(withMirror(cell, mirrored), null);
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -65,7 +81,7 @@ export function Stage({ build, quarters, tool, onEdit }: StageProps) {
       );
       if (isInside(next)) setCursor(next);
     } else if (event.key === 'Enter' || event.key === ' ') apply(from);
-    else if (event.key === 'Delete' || event.key === 'Backspace') onEdit(from, null);
+    else if (event.key === 'Delete' || event.key === 'Backspace') erase(from);
     else return;
     event.preventDefault();
   };
@@ -74,6 +90,7 @@ export function Stage({ build, quarters, tool, onEdit }: StageProps) {
     <canvas
       ref={canvas}
       className={`${styles.stage} ${tool ? styles.editable : ''}`}
+      data-night={view.night}
       width={SCENE.width}
       height={SCENE.height}
       role="img"
@@ -104,7 +121,7 @@ export function Stage({ build, quarters, tool, onEdit }: StageProps) {
           ((event.clientY - box.top) / box.height) * SCENE.height,
           quarters,
         );
-        if (hit && build.has(toIndex(hit))) onEdit(hit, null);
+        if (hit && build.has(toIndex(hit))) erase(hit);
       }}
       onKeyDown={tool ? onKeyDown : undefined}
     />

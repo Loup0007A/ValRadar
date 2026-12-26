@@ -1,11 +1,13 @@
 import {
   renderVoxels,
+  type BlockStyle,
   type Face,
   type Rendering,
+  type Rgb,
   type Scene,
   type Voxel,
 } from '@/components/pixel/voxels';
-import { LAYERS, rotate, SIDE, toCell, type Build, type Cell } from '@/domain/workshop';
+import { LAYERS, rotate, SIDE, toCell, toIndex, type Build, type Cell } from '@/domain/workshop';
 import { styleOf } from './palette';
 
 const CUBE = { halfWidth: 8, height: 8 };
@@ -23,23 +25,42 @@ export interface Ghost {
   letter: string;
 }
 
-const ERASED = { top: [255, 120, 104], side: [226, 78, 66], glows: true } as const;
+const ERASED: BlockStyle = { top: [255, 120, 104], side: [226, 78, 66] };
+const GHOST_LIGHT = 0.35;
 
-export function renderBuild(build: Build, quarters: number, ghost: Ghost | null): Rendering {
-  const voxels: Voxel[] = [...build].map(([index, letter]) => ({
-    ...rotate(toCell(index), quarters),
-    style: styleOf(letter),
-  }));
-  if (ghost) {
-    const cell = rotate(ghost.cell, quarters);
-    if (ghost.kind === 'place') {
-      voxels.push({ ...cell, style: { ...styleOf(ghost.letter), glows: true } });
-    } else {
-      const target = voxels.find(({ x, y, z }) => x === cell.x && y === cell.y && z === cell.z);
-      if (target) target.style = ERASED;
-    }
+/** Un bloc plus clair que nature, pour distinguer ce qui n'est pas encore posé. */
+function ghostly({ top, side }: BlockStyle): BlockStyle {
+  const lighten = ([r, g, b]: Rgb): Rgb => [
+    r + (255 - r) * GHOST_LIGHT,
+    g + (255 - g) * GHOST_LIGHT,
+    b + (255 - b) * GHOST_LIGHT,
+  ];
+  return { top: lighten(top), side: lighten(side) };
+}
+
+export interface View {
+  quarters: number;
+  night: boolean;
+}
+
+export function renderBuild(
+  build: Build,
+  { quarters, night }: View,
+  ghosts: readonly Ghost[] = [],
+): Rendering {
+  const voxels = new Map<number, Voxel>(
+    [...build].map(([index, letter]) => [
+      index,
+      { ...rotate(toCell(index), quarters), style: styleOf(letter) },
+    ]),
+  );
+  for (const { cell, kind, letter } of ghosts) {
+    const index = toIndex(cell);
+    if (kind === 'erase' && !voxels.has(index)) continue;
+    const style = kind === 'erase' ? ERASED : ghostly(styleOf(letter));
+    voxels.set(index, { ...rotate(cell, quarters), style });
   }
-  return renderVoxels(voxels, SCENE);
+  return renderVoxels([...voxels.values()], SCENE, night);
 }
 
 const STEPS: Record<Face, Cell> = {

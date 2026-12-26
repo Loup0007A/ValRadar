@@ -1,0 +1,17 @@
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.budget {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.budget input {
+  width: 10rem;
+}

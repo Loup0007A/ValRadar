@@ -1,0 +1,74 @@
+/* Toutes les longueurs suivent la largeur du cadre : 600 unités de dessin = 100 cqw. */
+.scale {
+  position: relative;
+  aspect-ratio: 600 / 330;
+  max-width: 52rem;
+  width: 100%;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.scale > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.beam {
+  transform-origin: 300px 69px;
+  transition: rotate 0.8s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+.pan {
+  position: absolute;
+  top: calc(100cqw * 69 / 600);
+  display: grid;
+  justify-items: center;
+  width: calc(100cqw * 180 / 600);
+  transform: translateY(calc(var(--drop) * 100cqw / 600));
+  transition: transform 0.8s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+
+.left {
+  left: calc(100cqw * 20 / 600);
+}
+
+.right {
+  right: calc(100cqw * 20 / 600);
+}
+
+.pan > svg {
+  width: 100%;
+}
+
+.goods {
+  position: absolute;
+  bottom: calc(100% - 100cqw * 88 / 600);
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: center;
+  width: 78%;
+}
+
+.goods svg {
+  width: clamp(16px, 5cqw, 36px);
+  height: auto;
+}
+
+.dish {
+  width: 100%;
+  height: calc(100cqw * 13 / 600);
+  background: linear-gradient(#fff0b8 25%, #e0ac42 25% 65%, #8d6424 65%);
+  clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
+}
+
+.pan p {
+  margin-top: 0.5rem;
+  font-size: clamp(0.75rem, 2.4cqw, 1rem);
+  text-align: center;
+}
+
+.pan strong {
+  display: block;
+  color: var(--gold);
+  font: 400 clamp(1.2rem, 5cqw, 2.1rem) / 1 var(--display);
+}

@@ -71,38 +71,41 @@ function Chest({ catalog }: { catalog: Catalog }) {
       />
       <div className={styles.layout}>
         <section className={ui.section} aria-label="Coffre">
-          <div className={styles.chest}>
-            {Array.from({ length: SLOT_COUNT }, (_, index) => {
-              const slot = bySlot.get(index);
-              return (
-                <button
-                  key={index}
-                  type="button"
-                  className={styles.slot}
-                  aria-pressed={index === current}
-                  aria-label={
-                    slot
-                      ? `Case ${index + 1} : ${slot.item.name}, ${formatMoney(slot.price)}`
-                      : `Case ${index + 1}, vide`
-                  }
-                  title={slot?.item.name}
-                  onClick={() => {
-                    setCurrent(index);
-                  }}
-                >
-                  {slot && (
-                    <>
-                      <ItemSprite material={slot.item.material} size={36} />
-                      <span className={slot.forecast.income > 0 ? ui.good : ui.bad}>
-                        {slot.forecast.income > 0
-                          ? formatCompactMoney(slot.forecast.income)
-                          : '0 $'}
-                      </span>
-                    </>
-                  )}
-                </button>
-              );
-            })}
+          <div>
+            <div className={styles.lid} aria-hidden />
+            <div className={styles.chest}>
+              {Array.from({ length: SLOT_COUNT }, (_, index) => {
+                const slot = bySlot.get(index);
+                return (
+                  <button
+                    key={index}
+                    type="button"
+                    className={styles.slot}
+                    aria-pressed={index === current}
+                    aria-label={
+                      slot
+                        ? `Case ${index + 1} : ${slot.item.name}, ${formatMoney(slot.price)}`
+                        : `Case ${index + 1}, vide`
+                    }
+                    title={slot?.item.name}
+                    onClick={() => {
+                      setCurrent(index);
+                    }}
+                  >
+                    {slot && (
+                      <>
+                        <ItemSprite material={slot.item.material} size={36} />
+                        <span className={slot.forecast.income > 0 ? ui.good : ui.bad}>
+                          {slot.forecast.income > 0
+                            ? formatCompactMoney(slot.forecast.income)
+                            : '0 $'}
+                        </span>
+                      </>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
           </div>
           <div className={ui.actions}>
             <button
@@ -179,7 +182,7 @@ function SlotEditor({ slot: { index, item, price, forecast } }: { slot: FilledSl
       {usual !== undefined && (
         <input
           type="range"
-          className={styles.slider}
+          className={ui.slider}
           aria-label="Ajuster le prix"
           aria-valuetext={formatMoney(price)}
           min={20}

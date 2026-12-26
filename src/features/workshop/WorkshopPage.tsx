@@ -4,10 +4,12 @@ import { CopyButton } from '@/components/CopyButton';
 import { PixelIcon } from '@/components/pixel/PixelIcon';
 import { decodeBuild, encodeBuild, toIndex, type Build, type Cell } from '@/domain/workshop';
 import { formatNumber, plural } from '@/lib/format';
+import { isNight } from '@/lib/daylight';
 import { usePageTitle } from '@/lib/usePageTitle';
 import ui from '@/styles/ui.module.css';
 import { downloadBuild } from './downloadBuild';
 import { LETTERS, PALETTE } from './palette';
+import type { View } from './scene';
 import { ERASER, Stage } from './Stage';
 import { TEMPLATES } from './templates';
 import styles from './WorkshopPage.module.css';
@@ -38,17 +40,13 @@ export function WorkshopPage() {
 }
 
 function SharedIsland({ code, onLeave }: { code: string; onLeave: () => void }) {
-  const [quarters, setQuarters] = useState(0);
+  const [view, setView] = useState<View>(() => ({ quarters: 0, night: isNight(new Date()) }));
   const build = useMemo(() => decodeBuild(code, LETTERS), [code]);
   return (
     <section className={`${ui.section} ${styles.viewer}`} aria-label="Île partagée">
-      <Stage build={build} quarters={quarters} tool={null} onEdit={() => undefined} />
+      <Stage build={build} view={view} tool={null} onEdit={() => undefined} />
       <div className={ui.actions}>
-        <TurnButton
-          onTurn={() => {
-            setQuarters(quarters + 1);
-          }}
-        />
+        <ViewButtons view={view} onChange={setView} />
         <button
           type="button"
           className={ui.button}
@@ -71,7 +69,8 @@ function Editor() {
   const code = useSavedBuild();
   const build = useMemo(() => decodeBuild(code, LETTERS), [code]);
   const [tool, setTool] = useState('A');
-  const [quarters, setQuarters] = useState(0);
+  const [view, setView] = useState<View>(() => ({ quarters: 0, night: isNight(new Date()) }));
+  const [mirrored, setMirrored] = useState(false);
   const [past, setPast] = useState<readonly string[]>([]);
 
   const change = (next: Build) => {
@@ -80,10 +79,12 @@ function Editor() {
     setPast([...past, code].slice(-MAX_UNDO));
     workshopStore.set(nextCode);
   };
-  const edit = (cell: Cell, letter: string | null) => {
+  const edit = (cells: Cell[], letter: string | null) => {
     const next = new Map(build);
-    if (letter) next.set(toIndex(cell), letter);
-    else next.delete(toIndex(cell));
+    for (const cell of cells) {
+      if (letter) next.set(toIndex(cell), letter);
+      else next.delete(toIndex(cell));
+    }
     change(next);
   };
   const undo = () => {
@@ -96,13 +97,9 @@ function Editor() {
   return (
     <section className={styles.editor} aria-label="Éditeur">
       <div className={ui.section}>
-        <Stage build={build} quarters={quarters} tool={tool} onEdit={edit} />
+        <Stage build={build} view={view} mirrored={mirrored} tool={tool} onEdit={edit} />
         <div className={ui.actions}>
-          <TurnButton
-            onTurn={() => {
-              setQuarters(quarters + 1);
-            }}
-          />
+          <ViewButtons view={view} onChange={setView} />
           <button
             type="button"
             className={ui.buttonQuiet}
@@ -111,6 +108,16 @@ function Editor() {
           >
             <PixelIcon name="undo" />
             Annuler
+          </button>
+          <button
+            type="button"
+            className={ui.buttonQuiet}
+            aria-pressed={mirrored}
+            onClick={() => {
+              setMirrored(!mirrored);
+            }}
+          >
+            Symétrie
           </button>
           <p className={ui.muted} role="status">
             {plural(build.size, 'bloc')}
@@ -191,7 +198,7 @@ function Editor() {
               type="button"
               className={ui.buttonQuiet}
               onClick={() => {
-                downloadBuild(build, quarters);
+                downloadBuild(build, view);
               }}
             >
               Télécharger l'image
@@ -207,11 +214,35 @@ function Editor() {
   );
 }
 
-function TurnButton({ onTurn }: { onTurn: () => void }) {
+interface ViewButtonsProps {
+  view: View;
+  onChange: (view: View) => void;
+}
+
+function ViewButtons({ view, onChange }: ViewButtonsProps) {
+  const { quarters, night } = view;
   return (
-    <button type="button" className={ui.buttonQuiet} onClick={onTurn}>
-      <PixelIcon name="turn" />
-      Tourner
-    </button>
+    <>
+      <button
+        type="button"
+        className={ui.buttonQuiet}
+        onClick={() => {
+          onChange({ quarters: quarters + 1, night });
+        }}
+      >
+        <PixelIcon name="turn" />
+        Tourner
+      </button>
+      <button
+        type="button"
+        className={ui.buttonQuiet}
+        onClick={() => {
+          onChange({ quarters, night: !night });
+        }}
+      >
+        <PixelIcon name={night ? 'sun' : 'moon'} color={night ? '#f2c65a' : '#cfdcf5'} />
+        {night ? 'Jour' : 'Nuit'}
+      </button>
+    </>
   );
 }

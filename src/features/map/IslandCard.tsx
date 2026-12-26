@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { CopyLocation } from '@/components/CopyLocation';
+import { CopyCommand } from '@/components/CopyCommand';
 import { ListingLink } from '@/components/ListingLink';
 import { PlayerHead, profilePath } from '@/components/PlayerLink';
 import { PixelIcon } from '@/components/pixel/PixelIcon';
@@ -18,7 +18,6 @@ interface IslandCardProps {
 export function IslandCard({ merchant, isFeatured, onClose }: IslandCardProps) {
   const { name, shops, stockValue } = merchant;
   const listings = shops.toSorted((a, b) => Number(isFeatured(b)) - Number(isFeatured(a)));
-  const location = listings[0]?.offer.location;
   return (
     <aside className={styles.card} aria-label={`Île de ${name}`}>
       <header className={styles.header}>
@@ -45,7 +44,7 @@ export function IslandCard({ merchant, isFeatured, onClose }: IslandCardProps) {
         <Link to={profilePath(name)} className={ui.button}>
           Voir le profil
         </Link>
-        {location && <CopyLocation location={location} />}
+        <CopyCommand command={`/market search ${name}`} />
       </div>
     </aside>
   );

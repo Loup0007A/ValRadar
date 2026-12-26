@@ -1,27 +1,14 @@
 import { expect, it } from 'vitest';
 import { shop, shopPrice } from '@/test/builders';
 import { buildCatalog } from './catalog';
+import { judgeTrade, weigh } from './barter';
 import { forecastSlot, recommendStock } from './chest';
 import { describeShape } from './playerShape';
-import { placeBlips } from './radar';
-import { orderStops } from './route';
-import { planShopping } from './shoppingPlan';
+import { scan } from './radar';
+import { mapSky } from './sky';
 import { layoutTreemap } from './treemap';
+import { forecastMarket, marketTension } from './weather';
 import { decodeBuild, encodeBuild, rotate, toCell, toIndex } from './workshop';
-
-it('visite les shops dans un ordre qui évite les allers-retours', () => {
-  const names = ['Loin', 'Près', 'Milieu'];
-  const catalog = buildCatalog(
-    [300, 100, 200].map((x, index) =>
-      shop({ x, z: 0, ownerName: names[index] ?? '', name: `Objet ${index}` }),
-    ),
-    [],
-    [],
-  );
-  const entries = catalog.items.map(({ id, name }) => ({ itemId: id, name, quantity: 1 }));
-  const order = orderStops(planShopping(entries, catalog).stops).map(({ owner }) => owner);
-  expect(order).toEqual(['Près', 'Milieu', 'Loin']);
-});
 
 it('remplit tout le mur, en surfaces proportionnelles', () => {
   const tiles = layoutTreemap([6, 6, 4, 3, 2, 2, 1, 0], (value) => value, 1.5);
@@ -52,7 +39,7 @@ const itemNamed = (name: string) => {
 
 it('rapproche du centre du radar ce qui va manquer', () => {
   const distances = new Map(
-    placeBlips(items).map(({ item, x, y }) => [item.name, Math.hypot(x, y)]),
+    scan(items, 'penuries').echoes.map(({ item, x, y }) => [item.name, Math.hypot(x, y)]),
   );
   expect(distances.get('Cactus')).toBeLessThan(distances.get('Sable') ?? 0);
 });
@@ -103,4 +90,65 @@ it("revient au départ après un tour complet de l'île", () => {
   expect(rotate(cell, 4)).toEqual(cell);
   expect(rotate(rotate(cell, 1), -1)).toEqual(cell);
   expect(toCell(toIndex(cell))).toEqual(cell);
+});
+
+it('capte les bonnes affaires, la plus bradée au plus près du centre', () => {
+  const { items: discounted } = buildCatalog(
+    [20, 60, 100].map((price) => shop({ price, ownerName: `Vendeur ${price}` })),
+    [shopPrice('cactus:a', [20, 100], { median7d: 100, sales7d: 9, volume7d: 90 })],
+    [],
+  );
+  const { echoes, sectors } = scan(discounted, 'affaires');
+  expect(sectors).toEqual([{ category: 'Plantes', start: 0, end: 1 }]);
+  expect(echoes.map(({ owner }) => owner)).toEqual(['Vendeur 20', 'Vendeur 60']);
+});
+
+it('pèse un échange et prévient quand un prix est incertain', () => {
+  const catalog = buildCatalog(
+    [shop({ price: 10 }), shop({ name: 'Sable', material: 'SAND', price: 4 })],
+    [
+      shopPrice('cactus:a', [10], { median7d: 10, sales7d: 9, volume7d: 70 }),
+      shopPrice('sand:a', [4], { median7d: 4, sales7d: 1, volume7d: 1 }),
+    ],
+    [],
+  );
+  const given = weigh([{ itemId: 'cactus--cactus', quantity: 10 }], 0, catalog);
+  expect(judgeTrade(given, weigh([], 98, catalog))).toMatchObject({ isFair: true, gain: -2 });
+  const received = weigh([{ itemId: 'sand--sable', quantity: 50 }], 0, catalog);
+  expect(judgeTrade(given, received)).toMatchObject({ gain: 100, tilt: 0.5, isUnsure: true });
+  const withoutPrice = {
+    ...received,
+    loads: received.loads.map((load) => ({ ...load, value: null })),
+  };
+  const verdict = judgeTrade(given, withoutPrice);
+  expect(verdict).toMatchObject({ tilt: 0, isFair: false });
+  expect(verdict.unpriced).toHaveLength(1);
+});
+
+it('annonce un orage quand le stock fond et du soleil quand il abonde', () => {
+  const forecasts = forecastMarket(items);
+  const skies = new Map(forecasts.map(({ category, sky }) => [category, sky]));
+  expect(skies.get('Plantes')).toBe('orage');
+  expect(skies.get('Blocs')).toBe('soleil');
+  expect(skies.get('Livres')).toBe('brouillard');
+  expect(marketTension(forecasts)).toBeCloseTo(0.4);
+});
+
+it('range chaque joueur une seule fois, dans son meilleur domaine', () => {
+  const entries = (names: string[]) => names.map((name): [string, number] => [name, 1]);
+  const sky = mapSky({
+    updatedAt: '',
+    boards: {
+      slimeeco_balance_value: entries(['Alice', 'Bob']),
+      skill_donjon: entries(['Bob', 'Alice', 'Chloé']),
+    },
+  });
+  const stars = sky.flatMap(({ facet, stars: members }) =>
+    members.map(({ name }) => [name, facet]),
+  );
+  expect(stars).toEqual([
+    ['Alice', 'Fortune'],
+    ['Bob', 'Fortune'],
+    ['Chloé', 'Donjon'],
+  ]);
 });

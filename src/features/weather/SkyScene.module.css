@@ -1,0 +1,112 @@
+.scene {
+  position: relative;
+  height: 9.5rem;
+  overflow: hidden;
+}
+
+.scene svg {
+  width: 100%;
+  height: 100%;
+}
+
+.soleil {
+  background: linear-gradient(#3b8fd0, #a5d8ee);
+}
+
+.eclaircies {
+  background: linear-gradient(#4a87ae, #b2cfd8);
+}
+
+.pluie {
+  background: linear-gradient(#36536b, #7896a5);
+}
+
+.orage {
+  background: linear-gradient(#211d3a, #56507a);
+}
+
+.brouillard {
+  background: linear-gradient(#71807f, #a9b5b1);
+}
+
+.cloud {
+  fill: #fff;
+  animation: drift 9s steps(12) var(--start) infinite alternate;
+}
+
+.pluie .cloud {
+  fill: #b9c8d0;
+}
+
+.orage .cloud {
+  fill: #7d779b;
+}
+
+@keyframes drift {
+  to {
+    translate: 9px 0;
+  }
+}
+
+.sun {
+  transform-origin: 72px 11px;
+  animation: shine 3s steps(3) infinite alternate;
+}
+
+@keyframes shine {
+  to {
+    scale: 1.12;
+  }
+}
+
+/* Pluie en traits de pixels, qui défile en boucle. */
+.pluie::after,
+.orage::after {
+  position: absolute;
+  inset: -2.5rem 0 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='40' shape-rendering='crispEdges'%3E%3Cpath fill='%23cfe6f2' d='M4 2h3v10H4zM22 18h3v10h-3zM38 6h3v10h-3zM12 28h3v10h-3z'/%3E%3C/svg%3E");
+  mask: linear-gradient(transparent 5rem, #000 6rem);
+  opacity: 0.6;
+  content: '';
+  animation: rain 0.7s linear infinite;
+}
+
+@keyframes rain {
+  to {
+    background-position: 0 40px;
+  }
+}
+
+.bolt {
+  animation: strike 5s steps(1) infinite;
+}
+
+@keyframes strike {
+  0%,
+  8%,
+  16% {
+    opacity: 1;
+  }
+
+  4%,
+  12%,
+  24%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Nappes de brume qui glissent. */
+.brouillard::after {
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='152' fill='%23e6ecea' shape-rendering='crispEdges'%3E%3Cpath opacity='.5' d='M0 30h90v8h40v8H20v-8H0zM150 58h90v8h-30v8h-80v-8h20z'/%3E%3Cpath opacity='.7' d='M30 88h120v8h50v8H60v-8H30zM0 118h70v8h60v8H0zM170 124h70v10h-90v-5h20z'/%3E%3C/svg%3E");
+  content: '';
+  animation: mist 24s linear infinite;
+}
+
+@keyframes mist {
+  to {
+    background-position: 240px 0;
+  }
+}

@@ -1,86 +1,83 @@
-import { Link } from 'react-router';
+import { useState } from 'react';
 import { CopyButton } from '@/components/CopyButton';
-import { CopyLocation } from '@/components/CopyLocation';
 import { MarketView } from '@/components/MarketView';
 import { Notice } from '@/components/Notice';
-import { PlayerLink } from '@/components/PlayerLink';
-import { PixelIcon } from '@/components/pixel/PixelIcon';
-import { planShopping, type ListEntry, type ShoppingPlan } from '@/domain/shoppingPlan';
-import { formatMoney, formatNumber } from '@/lib/format';
+import type { Catalog } from '@/domain/catalog';
+import type { ShoppingPlan } from '@/domain/shoppingPlan';
+import { askForNotifications, notificationState } from '@/lib/notify';
 import { usePageTitle } from '@/lib/usePageTitle';
 import ui from '@/styles/ui.module.css';
-import { QuantityInput } from './QuantityInput';
+import { EntryList } from './EntryList';
+import { ListComposer } from './ListComposer';
+import { ListSettings } from './ListSettings';
+import { PlanView } from './PlanView';
 import { SharedList } from './SharedList';
-import { encodeList } from './shareList';
-import styles from './ShoppingListPage.module.css';
-import { shoppingList, useShoppingList } from './shoppingListStore';
+import { encodeLoads } from './shareList';
+import { shoppingList } from './shoppingListStore';
+import { useShoppingPlan } from './useShoppingPlan';
 
 export function ShoppingListPage() {
   usePageTitle('Liste de courses');
-  const entries = useShoppingList();
-
   return (
     <div className={ui.page}>
       <header className={ui.header}>
-        <h1>Ma liste de courses</h1>
+        <h1>Liste de courses</h1>
         <p className={ui.lead}>
-          Chaque objet est pris dans les shops les moins chers. La liste reste dans ce navigateur.
+          Écris ce qu'il te faut, ValRadar s'occupe du reste : trouver les vendeurs, suivre les prix
+          et les stocks, et refaire le plan dès que quelque chose change.
         </p>
       </header>
       <SharedList />
-      {entries.length === 0 ? (
-        <Notice>
-          <p>Ta liste est vide. Ouvre un objet et choisis une quantité pour l'ajouter.</p>
-          <Link to="/objets" className={ui.button}>
-            Chercher un objet
-          </Link>
-        </Notice>
-      ) : (
-        <>
-          <Entries entries={entries} />
-          <MarketView>{(catalog) => <Plan plan={planShopping(entries, catalog)} />}</MarketView>
-        </>
-      )}
+      <MarketView>{(catalog) => <Planner catalog={catalog} />}</MarketView>
     </div>
   );
 }
 
-function Entries({ entries }: { entries: readonly ListEntry[] }) {
+function Planner({ catalog }: { catalog: Catalog }) {
+  const plan = useShoppingPlan();
   return (
-    <section className={ui.section} aria-label="Objets de la liste">
-      <ul className={ui.rows}>
-        {entries.map(({ itemId, name, quantity }) => (
-          <li key={itemId} className={styles.entry}>
-            <Link to={`/objets/${itemId}`} className={styles.name}>
-              {name}
-            </Link>
-            <QuantityInput
-              key={quantity}
-              label={`Quantité de ${name}`}
-              quantity={quantity}
-              onChange={(next) => {
-                shoppingList.setQuantity(itemId, next);
-              }}
-            />
-            <button
-              type="button"
-              className={styles.remove}
-              aria-label={`Retirer ${name}`}
-              onClick={() => {
-                shoppingList.remove(itemId);
-              }}
-            >
-              <PixelIcon name="trash" />
-            </button>
-          </li>
-        ))}
-      </ul>
+    <>
+      <ListComposer catalog={catalog} />
+      {plan && plan.statuses.length > 0 && (
+        <>
+          <ListSettings />
+          <PlanView plan={plan} />
+          <EntryList statuses={plan.statuses} />
+          <ListActions plan={plan} />
+        </>
+      )}
+    </>
+  );
+}
+
+function ListActions({ plan: { statuses } }: { plan: ShoppingPlan }) {
+  const [state, setState] = useState(notificationState);
+  const isWaiting = statuses.some(({ unavailable }) => unavailable > 0);
+  const code = encodeLoads(statuses.map(({ entry }) => entry));
+  return (
+    <section className={ui.section} aria-label="Actions">
+      {isWaiting && state === 'askable' && (
+        <Notice>
+          <p>
+            Des objets manquent. Laisse ValRadar ouvert dans un onglet et je te préviens quand ils
+            reviennent.
+          </p>
+          <button
+            type="button"
+            className={ui.button}
+            onClick={() => {
+              void askForNotifications().then(() => {
+                setState(notificationState());
+              });
+            }}
+          >
+            Activer les notifications
+          </button>
+        </Notice>
+      )}
       <div className={ui.actions}>
-        <Link to="/carte?vue=tournee" className={ui.button}>
-          Tracer ma tournée sur la carte
-        </Link>
         <CopyButton
-          text={`${window.location.origin}/liste?partage=${encodeURIComponent(encodeList(entries))}`}
+          text={`${window.location.origin}/liste?partage=${encodeURIComponent(code)}`}
           className={ui.buttonQuiet}
         >
           Copier le lien de la liste
@@ -89,59 +86,25 @@ function Entries({ entries }: { entries: readonly ListEntry[] }) {
           type="button"
           className={ui.buttonQuiet}
           onClick={() => {
+            shoppingList.replace(
+              statuses
+                .filter(({ entry, bought }) => bought < entry.quantity)
+                .map(({ entry }) => entry),
+            );
+          }}
+        >
+          Retirer ce qui est acheté
+        </button>
+        <button
+          type="button"
+          className={ui.buttonQuiet}
+          onClick={() => {
             shoppingList.replace([]);
           }}
         >
-          Vider la liste
+          Tout vider
         </button>
       </div>
-    </section>
-  );
-}
-
-function Plan({ plan: { stops, missing, total } }: { plan: ShoppingPlan }) {
-  return (
-    <section className={ui.section}>
-      <header className={styles.planHeader}>
-        <h2>Budget à prévoir</h2>
-        <strong className={`${styles.total} ${ui.number}`}>{formatMoney(total)}</strong>
-      </header>
-      {missing.length > 0 && (
-        <Notice tone="warning">
-          <p>Stock insuffisant dans les shops, non compté dans le budget :</p>
-          <ul>
-            {missing.map(({ entry, quantity }) => (
-              <li key={entry.itemId}>
-                {formatNumber(quantity)} × {entry.name}
-              </li>
-            ))}
-          </ul>
-        </Notice>
-      )}
-      {stops.length > 0 && (
-        <ul className={ui.rows}>
-          {stops.map((stop) => (
-            <li key={stop.owner} className={styles.stop}>
-              <div className={styles.stopHeader}>
-                <h3>
-                  <PlayerLink name={stop.owner} />
-                </h3>
-                <strong className={ui.number}>{formatMoney(stop.cost)}</strong>
-              </div>
-              <ul className={ui.section}>
-                {stop.purchases.map(({ item, offer, quantity }) => (
-                  <li key={offer.id} className={styles.purchase}>
-                    <span>
-                      {formatNumber(quantity)} × {item.name} à {formatMoney(offer.unitPrice)}
-                    </span>
-                    {offer.location && <CopyLocation location={offer.location} />}
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
-      )}
     </section>
   );
 }

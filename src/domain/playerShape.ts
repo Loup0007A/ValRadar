@@ -1,7 +1,7 @@
 import type { BoardsArchive } from '@/api/archive';
 
 /** Les six facettes d'un joueur et les classements qui les mesurent. */
-const FACETS: { label: string; boards: string[] }[] = [
+const FACETS = [
   { label: 'Fortune', boards: ['slimeeco_balance_value'] },
   { label: 'Assiduité', boards: ['statistic_hours_played', 'quests_completed', 'prestige'] },
   {
@@ -37,21 +37,45 @@ const FACETS: { label: string; boards: string[] }[] = [
       'slimedata_player_slimegames_sumo_wins',
     ],
   },
-];
+] as const;
+
+export type FacetName = (typeof FACETS)[number]['label'];
+export const FACET_NAMES: readonly FacetName[] = FACETS.map(({ label }) => label);
 
 export interface Facet {
-  label: string;
+  label: FacetName;
   /** De 0 (hors des 100 premiers partout) à 100 (premier partout). */
   score: number;
 }
 
-export function describeShape({ boards }: BoardsArchive, player: string): Facet[] {
-  const wanted = player.toLowerCase();
-  return FACETS.map(({ label, boards: ids }) => {
-    const scores = ids.map((id) => {
-      const index = boards[id]?.findIndex(([name]) => name.toLowerCase() === wanted) ?? -1;
-      return index < 0 ? 0 : 100 - index;
-    });
-    return { label, score: scores.reduce((sum, score) => sum + score, 0) / scores.length };
+export interface PlayerShape {
+  name: string;
+  facets: Facet[];
+}
+
+/** La forme de tous les joueurs présents dans au moins un des classements concernés. */
+export function describeShapes({ boards }: BoardsArchive): PlayerShape[] {
+  const shapes = new Map<string, PlayerShape>();
+  FACETS.forEach(({ boards: ids }, facet) => {
+    for (const id of ids) {
+      boards[id]?.forEach(([name], index) => {
+        let shape = shapes.get(name);
+        if (!shape) {
+          shape = { name, facets: FACETS.map(({ label }) => ({ label, score: 0 })) };
+          shapes.set(name, shape);
+        }
+        const target = shape.facets[facet];
+        if (target) target.score += (100 - index) / ids.length;
+      });
+    }
   });
+  return [...shapes.values()];
+}
+
+export function describeShape(archive: BoardsArchive, player: string): Facet[] {
+  const wanted = player.toLowerCase();
+  return (
+    describeShapes(archive).find(({ name }) => name.toLowerCase() === wanted)?.facets ??
+    FACETS.map(({ label }) => ({ label, score: 0 }))
+  );
 }

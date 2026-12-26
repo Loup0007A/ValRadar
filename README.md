@@ -15,16 +15,19 @@ Site non officiel, sans lien avec Valane, Mojang ou Microsoft.
 | `/objets/:id`      | Prix conseillé, vendeurs, acheteurs, évolution, simulateur de vente, alerte                                                          |
 | `/affaires`        | Offres sous le prix, objets bientôt en rupture, reventes rentables                                                                   |
 | `/marche`          | Argent échangé, coût de la vie, plus gros commerçants, prix qui bougent                                                              |
-| `/carte`           | Archipel des commerçants : fiche d'île, affaires, rachats, tournée de courses. Filtres `?vue=`, `?categorie=`, `?objet=`, `?joueur=` |
+| `/carte`           | Archipel des commerçants, de jour ou de nuit : fiche d'île, affaires, rachats. Filtres `?vue=`, `?categorie=`, `?objet=`, `?joueur=` |
 | `/joueurs`         | Rétention, activité, temps de jeu, répartition des richesses, guildes                                                                |
 | `/joueurs/:pseudo` | Profil de n'importe quel joueur : stats, palmarès, shops, annonces                                                                   |
 | `/guildes/:id`     | Membres, banque et alliés                                                                                                            |
 | `/moi`             | Conseils sur ses propres shops, objets suivis et alertes de prix                                                                     |
 | `/duel`            | Comparaison de deux joueurs, partageable par son adresse                                                                             |
-| `/liste`           | Liste de courses, budget et shops à visiter, partageable par lien                                                                    |
+| `/liste`           | Liste de courses autonome : texte libre, choix des vendeurs, budget, achats à cocher, retours en stock                               |
 | `/jeu`             | « Plus cher ou moins cher ? », avec les vrais prix                                                                                   |
 | `/outils`          | Tous les outils                                                                                                                      |
-| `/radar`           | Objets qui se vendent, d'autant plus près du centre qu'ils vont manquer                                                              |
+| `/radar`           | Radar du marché, `?mode=penuries`, `affaires` ou `prix`                                                                              |
+| `/balance`         | Balance de troc, partageable par son adresse                                                                                         |
+| `/meteo`           | Tension de chaque catégorie, entre acheteurs et vendeurs                                                                             |
+| `/ciel`            | Joueurs classés, en constellations selon leur point fort                                                                             |
 | `/shop`            | Shop virtuel : revenu estimé d'un coffre rempli à son goût                                                                           |
 | `/atelier`         | Éditeur d'île en blocs, partageable par lien (`?ile=`) ou en image                                                                   |
 
@@ -40,6 +43,12 @@ npm install
 npm run dev      # serveur local
 npm run check    # format, lint, tests, types et build : la même chose que la CI
 ```
+
+### Pas de trajet
+
+Les îles de Valane sont séparées par des barrières : des coordonnées ou un itinéraire n'y servent à
+rien. Le site donne donc des commandes à copier, `/market search <pseudo>` pour un shop et
+`/ah search <pseudo>` pour une annonce (voir `components/CopyCommand.tsx`).
 
 ### Dessiner en cubes
 
@@ -57,7 +66,9 @@ d'environnement ni clé n'est nécessaire.
 ## Historique et rétention
 
 L'API ne garde ni l'historique des prix ni les statistiques d'activité. La tâche GitHub « Relevé des
-données » (`.github/workflows/collect.yml`) les construit toutes les 6 heures et publie trois fichiers
+données » (`.github/workflows/collect.yml`) les construit toutes les 6 heures environ (elle se
+réveille chaque heure, car GitHub saute parfois des passages, et s'arrête si le dernier relevé est
+récent) et publie trois fichiers
 JSON sur la branche `data`, que le site lit directement. Cette branche ne contient qu'un commit,
 remplacé à chaque fois, et ne déclenche pas de déploiement.
 

@@ -1,31 +1,11 @@
 import type { Island } from '@/domain/archipelago';
 import { BLOCKS } from '@/components/pixel/blocks';
-import {
-  noise,
-  renderVoxels,
-  type BlockStyle,
-  type Rgb,
-  type Voxel,
-} from '@/components/pixel/voxels';
-import type { Category } from '@/domain/category';
+import { CATEGORY_COLORS } from '@/components/pixel/categoryColors';
+import { noise, renderVoxels, type BlockStyle, type Voxel } from '@/components/pixel/voxels';
 
 const CUBE = { halfWidth: 4, height: 4 };
 const RADII = [2.1, 2.9, 3.8, 5];
 const TREES = [0, 1, 1, 2];
-
-/** Couleur des étals : on repère d'un coup d'œil ce que vend une île. */
-export const CATEGORY_COLORS: Record<Category, Rgb> = {
-  Blocs: [150, 158, 154],
-  Bois: [176, 122, 66],
-  Minerais: [95, 211, 214],
-  Plantes: [120, 200, 80],
-  Livres: [168, 92, 200],
-  Potions: [74, 159, 224],
-  Spawners: [45, 150, 90],
-  Clés: [238, 191, 63],
-  Équipement: [214, 72, 64],
-  Divers: [232, 138, 70],
-};
 
 function buildVoxels({ size, categories, merchant }: Island, snow: boolean): Voxel[] {
   const seed = Array.from(merchant.name).reduce(
@@ -100,7 +80,10 @@ export interface Sprite {
 }
 
 /** Dessine l'île au vrai pixel près ; l'agrandissement se fait en CSS. */
-export function drawIsland(island: Island, snow: boolean): Sprite | null {
+export function drawIsland(
+  island: Island,
+  { snow, night }: { snow: boolean; night: boolean },
+): Sprite | null {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
   if (!context) return null;
@@ -108,12 +91,16 @@ export function drawIsland(island: Island, snow: boolean): Sprite | null {
   const radius = Math.ceil(RADII[island.size - 1] ?? 2);
   const width = (radius * 2 + 1) * CUBE.halfWidth * 2;
   const top = radius * CUBE.halfWidth + CUBE.height * 4;
-  const { image, lowest } = renderVoxels(buildVoxels(island, snow), {
-    width,
-    height: top + radius * CUBE.halfWidth + CUBE.height * (island.size + 4),
-    origin: { x: width / 2, y: top },
-    cube: CUBE,
-  });
+  const { image, lowest } = renderVoxels(
+    buildVoxels(island, snow),
+    {
+      width,
+      height: top + radius * CUBE.halfWidth + CUBE.height * (island.size + 4),
+      origin: { x: width / 2, y: top },
+      cube: CUBE,
+    },
+    night,
+  );
   // Le vide sous l'île éloignerait son nom : on coupe au dernier pixel dessiné.
   canvas.width = width;
   canvas.height = lowest + 1;

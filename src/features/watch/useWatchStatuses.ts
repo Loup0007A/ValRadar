@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useMarket } from '@/api/queries';
 import { checkWatches, type WatchStatus } from '@/domain/watch';
 import { formatMoney } from '@/lib/format';
+import { notify } from '@/lib/notify';
 import { useWatchlist } from './watchStore';
 
 export function useWatchStatuses(): WatchStatus[] {
@@ -19,17 +20,8 @@ export function useWatchNotifications(statuses: readonly WatchStatus[]) {
         notified.current.delete(entry.itemId);
       } else if (!notified.current.has(entry.itemId)) {
         notified.current.add(entry.itemId);
-        notify(`${entry.name} à ${formatMoney(cheapest)}`);
+        notify('Alerte de prix', `${entry.name} à ${formatMoney(cheapest)}`);
       }
     }
   }, [statuses]);
-}
-
-function notify(message: string) {
-  if (!('Notification' in window) || Notification.permission !== 'granted') return;
-  try {
-    new Notification('Alerte de prix ValRadar', { body: message, icon: '/icon-192.png' });
-  } catch {
-    // Chrome sur Android refuse ce type de notification : la pastille du menu suffit.
-  }
 }

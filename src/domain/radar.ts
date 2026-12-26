@@ -1,64 +1,155 @@
 import { CATEGORIES, categoryOf, type Category } from './category';
-import { stockDays, type Traded } from './trade';
+import { findBargains } from './deals';
+import { stockDays, turnover } from './trade';
 import type { Item } from './types';
 
-export interface Blip {
-  item: Traded;
+export type RadarMode = 'penuries' | 'affaires' | 'prix';
+
+/** Ce que le radar capte, avant de lui donner une place. */
+interface Signal {
+  id: string;
+  item: Item;
+  price: number;
+  /** 0 au centre, 1 au bord. */
+  distance: number;
+  /** Importance, qui donne la taille de l'écho. */
+  weight: number;
+  /** Mesure propre au mode : jours de stock, réduction ou variation de prix. */
+  value: number;
+  /** Vendeur concerné, pour une bonne affaire. */
+  owner?: string;
+}
+
+export interface Echo extends Signal {
   category: Category;
-  daysLeft: number;
-  /** Position dans un disque de rayon 1, le centre étant la rupture. */
+  /** Position dans un disque de rayon 1. */
   x: number;
   y: number;
-  /** Direction depuis le centre, en tours : 0 en haut, dans le sens des aiguilles d'une montre. */
+  /** Direction en tours : 0 en haut, dans le sens des aiguilles d'une montre. */
   turn: number;
 }
 
+export interface Sector {
+  category: Category;
+  start: number;
+  end: number;
+}
+
 export interface Ring {
-  days: number;
+  value: number;
   radius: number;
 }
 
-/** Au-delà, le stock est si large que la différence n'intéresse plus personne. */
+/** Au-delà de 60 jours de stock, la différence n'intéresse plus personne. */
 const MAX_DAYS = 60;
-const MIN_RADIUS = 0.09;
+const MIN_DISCOUNT = 0.05;
+/** Variation de prix qui place un écho en plein centre. */
+const MAX_CHANGE = 0.5;
+const MIN_CHANGE = 0.01;
+
+const daysToDistance = (days: number): number => Math.sqrt(Math.min(days, MAX_DAYS) / MAX_DAYS);
+const discountToDistance = (discount: number): number => 1 - discount;
+const changeToDistance = (change: number): number =>
+  1 - Math.min(Math.abs(change), MAX_CHANGE) / MAX_CHANGE;
+
+const MIN_RADIUS = 0.08;
 /** Laisse la place d'une icône entière au bord du disque. */
-const OUTER_RADIUS = 0.92;
+const MAX_RADIUS = 0.92;
+const toRadius = (distance: number): number => MIN_RADIUS + (MAX_RADIUS - MIN_RADIUS) * distance;
 
-/** Échelle racine : elle étale les premiers jours, ceux qui comptent. */
-const radiusOf = (days: number): number =>
-  MIN_RADIUS + (OUTER_RADIUS - MIN_RADIUS) * Math.sqrt(Math.min(days, MAX_DAYS) / MAX_DAYS);
+const rings = (values: readonly number[], toDistance: (value: number) => number): Ring[] =>
+  values.map((value) => ({ value, radius: toRadius(toDistance(value)) }));
 
-export const RINGS: Ring[] = [3, 7, 30, MAX_DAYS].map((days) => ({ days, radius: radiusOf(days) }));
+const MODES: Record<RadarMode, { rings: Ring[]; listen: (items: readonly Item[]) => Signal[] }> = {
+  penuries: {
+    rings: rings([3, 7, 30, MAX_DAYS], daysToDistance),
+    listen: (items) =>
+      items.flatMap((item) => {
+        const days = stockDays(item);
+        if (days === null || !item.history) return [];
+        const { history } = item;
+        return {
+          id: item.id,
+          item,
+          price: history.median,
+          distance: daysToDistance(days),
+          weight: turnover({ ...item, history }),
+          value: days,
+        };
+      }),
+  },
+  affaires: {
+    rings: rings([0.75, 0.5, 0.25], discountToDistance),
+    listen: (items) =>
+      findBargains(items, MIN_DISCOUNT).map(({ item, offer, fairPrice, discount }) => ({
+        id: offer.id,
+        item,
+        price: offer.unitPrice,
+        distance: discountToDistance(discount),
+        weight: (fairPrice - offer.unitPrice) * offer.quantity,
+        value: discount,
+        owner: offer.owner,
+      })),
+  },
+  prix: {
+    rings: rings([0.4, 0.25, 0.1], changeToDistance),
+    listen: (items) =>
+      items.flatMap((item) => {
+        const { history } = item;
+        if (!history || history.average24h === null || history.average <= 0) return [];
+        const change = history.average24h / history.average - 1;
+        if (Math.abs(change) < MIN_CHANGE) return [];
+        return {
+          id: item.id,
+          item,
+          price: history.average24h,
+          distance: changeToDistance(change),
+          weight: turnover({ ...item, history }),
+          value: change,
+        };
+      }),
+  },
+};
 
-/**
- * Place chaque objet qui se vend : une direction par catégorie, et d'autant plus près du centre que
- * les shops seront vite vides.
- */
-export function placeBlips(items: readonly Item[]): Blip[] {
-  const traded = items.flatMap((item) => {
-    const daysLeft = stockDays(item);
-    return daysLeft === null || item.history === null
-      ? []
-      : [
-          {
-            item: { ...item, history: item.history },
-            daysLeft,
-            category: categoryOf(item.material),
-          },
-        ];
-  });
-  const groups = Map.groupBy(traded, ({ category }) => category);
+export interface Scan {
+  echoes: Echo[];
+  sectors: Sector[];
+  rings: Ring[];
+}
+
+/** Donne une direction à chaque catégorie captée, et à chaque écho sa place dans son secteur. */
+export function scan(items: readonly Item[], mode: RadarMode): Scan {
+  const { rings: modeRings, listen } = MODES[mode];
+  const signals = listen(items);
+  const heaviest = Math.max(...signals.map(({ weight }) => weight), 1);
+  const groups = Map.groupBy(signals, ({ item }) => categoryOf(item.material));
   const present = CATEGORIES.filter((category) => groups.has(category));
 
-  return present.flatMap((category, sector) => {
-    const members = (groups.get(category) ?? []).sort((a, b) => a.daysLeft - b.daysLeft);
-    return members.map((member, index) => {
-      // Les objets d'une catégorie alternent dans leur secteur pour ne pas se cacher.
-      const spread = ((index * 0.618) % 1) * 0.76 + 0.12;
-      const turn = (sector + spread) / present.length;
-      const angle = turn * Math.PI * 2;
-      const radius = radiusOf(member.daysLeft);
-      return { ...member, turn, x: Math.sin(angle) * radius, y: -Math.cos(angle) * radius };
-    });
-  });
+  const echoes = present.flatMap((category, sector) =>
+    (groups.get(category) ?? [])
+      .sort((a, b) => a.distance - b.distance)
+      .map((signal, index): Echo => {
+        // Les échos d'un secteur alternent pour ne pas se cacher.
+        const spread = ((index * 0.618 + 0.3) % 1) * 0.72 + 0.14;
+        const turn = (sector + spread) / present.length;
+        const radius = toRadius(signal.distance);
+        return {
+          ...signal,
+          category,
+          weight: Math.sqrt(signal.weight / heaviest),
+          turn,
+          x: Math.sin(turn * Math.PI * 2) * radius,
+          y: -Math.cos(turn * Math.PI * 2) * radius,
+        };
+      }),
+  );
+  return {
+    echoes,
+    rings: modeRings,
+    sectors: present.map((category, index) => ({
+      category,
+      start: index / present.length,
+      end: (index + 1) / present.length,
+    })),
+  };
 }

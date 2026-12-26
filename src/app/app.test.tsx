@@ -7,7 +7,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import type { ActivityArchive } from '@/api/archive';
 import { summarizeActivity } from '@/domain/activity';
 import { setMe } from '@/features/me/meStore';
-import { shoppingList } from '@/features/list/shoppingListStore';
+import { setListPreferences, shoppingList } from '@/features/list/shoppingListStore';
 import { player, shop, shopPrice, visit } from '@/test/builders';
 import { routes } from './routes';
 
@@ -46,6 +46,7 @@ function open(path: string) {
 
 beforeEach(() => {
   setMe('');
+  setListPreferences({ strategy: 'cheapest', budget: null });
   shoppingList.replace([]);
   stubApi();
 });
@@ -182,22 +183,41 @@ it('montre les îles où faire une affaire', async () => {
   expect(screen.getByRole('button', { name: /−50\s%.*Alice/ })).toBeVisible();
 });
 
-it('fait cocher les étapes de la tournée', async () => {
-  shoppingList.add('cactus--cactus', 'Cactus', 120);
-  const user = open('/carte?vue=tournee');
-  expect(await screen.findByText(/Reste à payer : 700/)).toBeVisible();
-  await user.click(screen.getByRole('checkbox', { name: /Alice/ }));
-  expect(screen.getByText(/Reste à payer : 200/)).toBeVisible();
-  await user.click(screen.getByRole('checkbox', { name: /Bob/ }));
-  expect(screen.getByText('Tournée terminée !')).toBeVisible();
+it('tient une liste de courses toute seule, du texte libre au dernier achat', async () => {
+  const user = open('/liste');
+  await user.type(await screen.findByLabelText('De quoi as-tu besoin ?'), '120 cactus, 2 licornes');
+  expect(screen.getByText(/« 2 licornes »/)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: /Ajouter 1/ }));
+
+  expect(screen.getByLabelText('De quoi as-tu besoin ?')).toHaveValue('2 licornes');
+  expect(screen.getByText(/^700\s\$$/)).toBeVisible();
+  expect(screen.getByRole('button', { name: /market search Alice/ })).toBeVisible();
+
+  await user.click(screen.getByRole('checkbox', { name: /100 × Cactus/ }));
+  expect(screen.getAllByText(/^200\s\$$/)).not.toHaveLength(0);
+  await user.click(screen.getByRole('checkbox', { name: /20 × Cactus/ }));
+  expect(screen.getByText(/Tout est acheté/)).toBeVisible();
+
+  await user.click(screen.getByText(/120 sur 120 achetés/));
+  await user.click(screen.getAllByRole('button', { name: 'Annuler' })[0] ?? document.body);
+  expect(screen.queryByText(/Tout est acheté/)).not.toBeInTheDocument();
 });
 
-it('filtre le radar et détaille un écho', async () => {
+it('pèse un troc saisi au clavier', async () => {
+  const user = open('/balance');
+  await user.type(await screen.findByLabelText('Tu donnes : objet à ajouter'), '10 cactus{Enter}');
+  expect(await screen.findByRole('heading', { name: 'Tu y perds' })).toBeVisible();
+  const received = screen.getAllByLabelText('Argent en plus')[1] ?? document.body;
+  await user.type(received, '100');
+  expect(await screen.findByRole('heading', { name: 'Échange équitable' })).toBeVisible();
+});
+
+it('détaille un écho du radar et change de mode', async () => {
   const user = open('/radar');
-  await user.click(await screen.findByRole('button', { name: /^Cactus, stock pour/ }));
+  await user.click(await screen.findByRole('button', { name: /^Cactus, stock pour/i }));
   expect(screen.getByRole('heading', { name: 'Écho choisi' })).toBeVisible();
-  await user.selectOptions(screen.getByLabelText('Catégorie'), 'Bois');
-  expect(screen.getByText(/Aucun écho/)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Bonnes affaires' }));
+  expect(await screen.findByRole('button', { name: /^Cactus, −50\s% chez Alice/ })).toBeVisible();
 });
 
 it('remplit le shop virtuel et suit le prix choisi', async () => {

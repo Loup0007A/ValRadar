@@ -1,0 +1,46 @@
+.barometer {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+}
+
+.barometer svg {
+  width: min(100%, 30rem);
+}
+
+.barometer text {
+  fill: var(--text);
+  font: 400 13px var(--display);
+  text-anchor: middle;
+}
+
+.barometer figcaption {
+  color: var(--gold);
+  font: 400 2.2rem/1 var(--display);
+}
+
+.face {
+  fill: var(--panel);
+  stroke: var(--panel-light);
+  stroke-width: 3;
+}
+
+.tick {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.needle {
+  transform-origin: 0 0;
+  transition: rotate 1.2s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.needle path {
+  fill: #e0524a;
+}
+
+.hub {
+  fill: var(--gold);
+  stroke: var(--panel-dark);
+  stroke-width: 3;
+}

@@ -1,4 +1,5 @@
 import type { ActivityArchive } from '@/api/archive';
+import { parisHour } from '@/lib/daylight';
 import { median } from './estimate';
 
 const DAY_MS = 86_400_000;
@@ -94,17 +95,11 @@ function countActiveByYear(visits: readonly Visit[], now: number) {
     .map(([year, members]) => ({ label: String(year), count: members.length }));
 }
 
-const PARIS_HOUR = new Intl.DateTimeFormat('fr-FR', {
-  hour: 'numeric',
-  hourCycle: 'h23',
-  timeZone: 'Europe/Paris',
-});
-
 /** Un joueur en ligne n'est pas encore parti : il ne compte pas. */
 function countLeavingHours(visits: readonly Visit[]): number[] {
   const hours = Array<number>(24).fill(0);
   for (const { lastSeen, isOnline } of visits) {
-    const hour = parseInt(PARIS_HOUR.format(lastSeen), 10);
+    const hour = parisHour(lastSeen);
     if (!isOnline) hours[hour] = (hours[hour] ?? 0) + 1;
   }
   return hours;

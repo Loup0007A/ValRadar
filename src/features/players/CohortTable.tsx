@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import type { ActivityArchive } from '@/api/archive';
 import { formatPercent, formatShortDate } from '@/lib/format';
 import ui from '@/styles/ui.module.css';
@@ -45,7 +44,7 @@ function Cell({ count, size }: { count: number | null; size: number }) {
   }
   const share = count / size;
   return (
-    <td className={styles.share} style={{ '--share': share * 100 } as CSSProperties}>
+    <td className={styles.share} style={{ '--share': share * 100 }}>
       {formatPercent(share)}
     </td>
   );

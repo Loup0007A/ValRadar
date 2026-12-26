@@ -1,9 +1,19 @@
+/* Ciel dégradé en bandes, avec nuages le jour et étoiles la nuit. */
 .stage {
   display: block;
   width: 100%;
-  background: linear-gradient(#0d2130, #17434a);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='190' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' opacity='.75' d='M36 40h40v8h24v8h20v16H16V56h20zM170 118h32v8h20v8h16v16h-84v-16h16z'/%3E%3C/svg%3E")
+      0 0 / 520px 380px,
+    linear-gradient(#5aa9dd 0 18%, #74b9e4 18% 38%, #93caea 38% 60%, #b4dbef 60% 82%, #cfe9f3 82%);
   box-shadow: var(--bevel-in);
   image-rendering: pixelated;
+}
+
+.stage[data-night='true'] {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='170' shape-rendering='crispEdges'%3E%3Cpath fill='%23e9f1ff' d='M20 24h3v3h-3zM92 12h2v2h-2zM150 44h4v4h-4zM58 74h2v2h-2zM196 98h3v3h-3zM118 120h2v2h-2zM30 138h4v4h-4zM176 150h2v2h-2z'/%3E%3C/svg%3E"),
+    linear-gradient(#081226 0 22%, #0c1b36 22% 46%, #112a48 46% 72%, #173a56 72%);
 }
 
 .editable {

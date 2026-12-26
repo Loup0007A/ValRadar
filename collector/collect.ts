@@ -16,6 +16,8 @@ import { buildCatalog } from '@/domain/catalog';
 import { appendPrices } from '@/domain/priceArchive';
 import { collectBoards, collectVisits } from './players';
 
+/** Un peu moins de 6 h et de 24 h, pour ne pas glisser d'un passage à chaque retard. */
+const MARKET_INTERVAL_MS = 5.5 * 3_600_000;
 const ACTIVITY_INTERVAL_MS = 20 * 3_600_000;
 
 const directory = process.argv[2];
@@ -35,9 +37,15 @@ async function load<T>(file: string, schema: z.ZodType<T>): Promise<T | null> {
 
 const save = (file: string, data: unknown) => writeFile(pathTo(file), JSON.stringify(data));
 
+const market = (await load('market.json', marketArchiveSchema)) ?? { times: [], prices: {} };
+const lastRun = Date.parse(market.times.at(-1) ?? '');
+if (Date.now() - lastRun < MARKET_INTERVAL_MS) {
+  console.log('Dernier relevé encore frais, rien à faire.');
+  process.exit();
+}
+
 const shops = await fetchShops();
 const catalog = buildCatalog(shops, await fetchShopPrices(), await fetchAuctions());
-const market = (await load('market.json', marketArchiveSchema)) ?? { times: [], prices: {} };
 await save('market.json', appendPrices(market, catalog.items, Date.now()));
 console.log(`Prix : ${catalog.items.length} objets`);
 

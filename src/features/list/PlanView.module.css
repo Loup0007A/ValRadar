@@ -1,0 +1,80 @@
+.summary {
+  display: grid;
+  grid-template-columns: auto minmax(12rem, 1fr);
+  gap: 1rem 3rem;
+  align-items: center;
+}
+
+.total {
+  color: var(--gold);
+  font: 400 clamp(2.4rem, 8vw, 3.4rem) / 1 var(--display);
+}
+
+.progress {
+  display: grid;
+  gap: 0.4rem;
+}
+
+/* Barre crantée, comme une barre d'expérience. */
+.progress progress {
+  width: 100%;
+  height: 1.25rem;
+  appearance: none;
+  border: 0;
+  background: var(--slot);
+  box-shadow: var(--bevel-in);
+  mask: repeating-linear-gradient(90deg, #000 0 14px, transparent 14px 16px);
+}
+
+.progress progress::-webkit-progress-bar {
+  background: var(--slot);
+}
+
+.progress progress::-webkit-progress-value {
+  background: linear-gradient(#a5ec62 50%, #6fbf3a 50%);
+}
+
+.progress progress::-moz-progress-bar {
+  background: linear-gradient(#a5ec62 50%, #6fbf3a 50%);
+}
+
+.stops {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.stop {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1rem;
+  background: var(--panel);
+  box-shadow: var(--bevel-out);
+}
+
+.purchase {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 0.7rem;
+  align-items: center;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.purchase:hover {
+  background: var(--panel-light);
+}
+
+.purchase input {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin: 0;
+  accent-color: var(--chart);
+}
+
+@media (width < 40rem) {
+  .summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

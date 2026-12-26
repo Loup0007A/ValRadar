@@ -1,4 +1,4 @@
-import { CopyLocation } from '@/components/CopyLocation';
+import { CopyCommand, findCommand } from '@/components/CopyCommand';
 import { PlayerLink } from '@/components/PlayerLink';
 import type { Offer } from '@/domain/types';
 import { formatMoney, formatNumber, formatTime, plural } from '@/lib/format';
@@ -45,7 +45,7 @@ function OfferRow({ offer, quantityLabel }: { offer: Offer; quantityLabel: strin
         </p>
       </div>
       <div className={styles.place}>
-        {offer.location && <CopyLocation location={offer.location} />}
+        <CopyCommand command={findCommand(offer)} />
         {offer.expiresAt && (
           <span className={ui.muted}>Expire à {formatTime(offer.expiresAt)}</span>
         )}

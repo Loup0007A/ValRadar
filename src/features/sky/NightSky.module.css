@@ -1,0 +1,151 @@
+/* Sur petit écran, le ciel garde sa taille et se parcourt au doigt. */
+.frame {
+  overflow: auto;
+  box-shadow: var(--bevel-in);
+}
+
+.sky {
+  position: relative;
+  min-width: 52rem;
+  aspect-ratio: 1000 / 620;
+  overflow: hidden;
+  background: linear-gradient(#060b1c, #0b1c33 55%, #123a45);
+}
+
+.sky > svg {
+  position: absolute;
+  inset: 0;
+}
+
+.sky polyline {
+  fill: none;
+  stroke: #86b9d8;
+  stroke-width: 1.2;
+  opacity: 0.55;
+}
+
+.sky text {
+  fill: #cfe4f0;
+  font: 400 25px var(--display);
+  text-anchor: middle;
+}
+
+/* Deux rideaux d'aurore qui respirent en bas du ciel. */
+.aurora {
+  position: absolute;
+  inset: 45% -10% -10%;
+  background:
+    radial-gradient(50% 60% at 25% 100%, rgb(76 230 150 / 0.28), transparent),
+    radial-gradient(45% 75% at 72% 100%, rgb(80 170 220 / 0.24), transparent);
+  animation: breathe 11s ease-in-out infinite alternate;
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.55;
+    translate: 3% 0;
+  }
+}
+
+.shooting {
+  position: absolute;
+  top: 12%;
+  left: 70%;
+  width: 90px;
+  height: 2px;
+  background: linear-gradient(90deg, #fff, transparent);
+  opacity: 0;
+  rotate: -28deg;
+  animation: shoot 17s linear 4s infinite;
+}
+
+@keyframes shoot {
+  0% {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  4%,
+  100% {
+    opacity: 0;
+    translate: -420px 0;
+  }
+}
+
+.star {
+  position: absolute;
+  translate: -50% -50%;
+}
+
+.star a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 14px;
+  min-height: 14px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+/* L'étoile : un carré, et une croix de lumière pour les plus grandes. */
+.star a::before {
+  width: var(--size);
+  height: var(--size);
+  background: #f4f8ff;
+  box-shadow: 0 0 calc(var(--size) * 1.4) rgb(150 205 255 / 0.85);
+  content: '';
+  animation: twinkle 4s steps(4) var(--twinkle) infinite alternate;
+}
+
+.named a::before {
+  background: #ffe9a8;
+  box-shadow: 0 0 calc(var(--size) * 1.8) rgb(255 214 110 / 0.9);
+}
+
+@keyframes twinkle {
+  to {
+    opacity: 0.5;
+  }
+}
+
+.star span {
+  position: absolute;
+  top: calc(50% + var(--size) / 2 + 3px);
+  display: none;
+  padding: 0 0.35rem;
+  background: rgb(6 11 28 / 0.85);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.named span,
+.star a:hover span,
+.star a:focus-visible span,
+.target span {
+  display: block;
+}
+
+.star:hover,
+.star:focus-within,
+.target {
+  z-index: 1;
+}
+
+.star a:hover::before {
+  scale: 1.6;
+}
+
+.target a {
+  outline: 3px solid var(--gold);
+  outline-offset: 5px;
+}
+
+.target span {
+  background: var(--gold);
+  color: #1d1503;
+  font-weight: 650;
+}
+
+.faded {
+  opacity: 0.14;
+}

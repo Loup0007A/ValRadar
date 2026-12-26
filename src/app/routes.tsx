@@ -1,4 +1,5 @@
 import type { RouteObject } from 'react-router';
+import { BarterPage } from '@/features/barter/BarterPage';
 import { ChestPage } from '@/features/chest/ChestPage';
 import { DealsPage } from '@/features/deals/DealsPage';
 import { DuelPage } from '@/features/duel/DuelPage';
@@ -14,6 +15,8 @@ import { MySpacePage } from '@/features/me/MySpacePage';
 import { PlayersPage } from '@/features/players/PlayersPage';
 import { ProfilePage } from '@/features/profile/ProfilePage';
 import { RadarPage } from '@/features/radar/RadarPage';
+import { SkyPage } from '@/features/sky/SkyPage';
+import { WeatherPage } from '@/features/weather/WeatherPage';
 import { ToolsPage } from '@/features/tools/ToolsPage';
 import { WorkshopPage } from '@/features/workshop/WorkshopPage';
 import { ErrorPage, NotFoundPage } from './ErrorPages';
@@ -38,6 +41,9 @@ export const routes: RouteObject[] = [
           { path: 'carte', element: <MapPage /> },
           { path: 'moi', element: <MySpacePage /> },
           { path: 'outils', element: <ToolsPage /> },
+          { path: 'balance', element: <BarterPage /> },
+          { path: 'meteo', element: <WeatherPage /> },
+          { path: 'ciel', element: <SkyPage /> },
           { path: 'radar', element: <RadarPage /> },
           { path: 'shop', element: <ChestPage /> },
           { path: 'atelier', element: <WorkshopPage /> },

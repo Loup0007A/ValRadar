@@ -1,28 +1,23 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
+import { categoryColor } from '@/components/pixel/categoryColors';
 import { MarketView } from '@/components/MarketView';
 import { Notice } from '@/components/Notice';
 import { layoutArchipelago, type Island } from '@/domain/archipelago';
 import { searchItems, type Catalog } from '@/domain/catalog';
 import { CATEGORIES, categoryOf } from '@/domain/category';
 import { findBargains } from '@/domain/deals';
-import { orderStops } from '@/domain/route';
-import { planShopping, type Stop } from '@/domain/shoppingPlan';
-import { useShoppingList } from '@/features/list/shoppingListStore';
 import { formatPercent, plural } from '@/lib/format';
 import { usePageTitle } from '@/lib/usePageTitle';
 import ui from '@/styles/ui.module.css';
 import { IslandCard } from './IslandCard';
-import { CATEGORY_COLORS } from './islandSprite';
 import styles from './MapPage.module.css';
-import { TourPanel } from './TourPanel';
 import { World } from './World';
 
 const VIEWS = {
   tout: 'Tous les shops',
   affaires: 'Bonnes affaires',
   rachats: 'Qui achète ?',
-  tournee: 'Ma tournée',
 } as const;
 type View = keyof typeof VIEWS;
 const isView = (value: string | null): value is View => value !== null && value in VIEWS;
@@ -70,12 +65,7 @@ function Explorer({ catalog }: { catalog: Catalog }) {
   };
 
   const islands = useMemo(() => layoutArchipelago(catalog.items), [catalog]);
-  const entries = useShoppingList();
-  const tour = useMemo(() => orderStops(planShopping(entries, catalog).stops), [entries, catalog]);
-  const badges = useMemo(
-    () => badgesFor(view, catalog, islands, tour),
-    [view, catalog, islands, tour],
-  );
+  const badges = useMemo(() => badgesFor(view, catalog, islands), [view, catalog, islands]);
 
   const player = params.get('joueur')?.toLowerCase();
   const selected = islands.find(({ merchant }) => merchant.name.toLowerCase() === player) ?? null;
@@ -107,8 +97,6 @@ function Explorer({ catalog }: { catalog: Catalog }) {
         select('');
       }}
     />
-  ) : view === 'tournee' ? (
-    <TourPanel stops={tour} onSelect={select} />
   ) : null;
 
   return (
@@ -159,10 +147,10 @@ function Explorer({ catalog }: { catalog: Catalog }) {
           <p>
             {found.length > 0
               ? `${plural(found.length, 'île')}${item ? ` : ${item.name}` : ''}`
-              : emptyMessage(view)}{' '}
+              : 'Aucune île ne correspond.'}{' '}
             <button
               type="button"
-              className={styles.reset}
+              className={ui.linkButton}
               onClick={() => {
                 setQuery('');
                 setParams({}, { replace: true, preventScrollReset: true });
@@ -179,7 +167,6 @@ function Explorer({ catalog }: { catalog: Catalog }) {
           found={found}
           selected={selected}
           badges={badges}
-          route={view === 'tournee' ? tour.map(({ owner }) => owner) : []}
           onSelect={select}
         />
         {side}
@@ -187,10 +174,7 @@ function Explorer({ catalog }: { catalog: Catalog }) {
       <ul className={`${styles.legend} ${ui.muted}`} aria-label="Couleur des étals">
         {CATEGORIES.map((name) => (
           <li key={name}>
-            <span
-              className={styles.swatch}
-              style={{ background: `rgb(${CATEGORY_COLORS[name].join(' ')})` }}
-            />
+            <span className={styles.swatch} style={{ background: categoryColor(name) }} />
             {name}
           </li>
         ))}
@@ -209,7 +193,6 @@ function badgesFor(
   view: View,
   { items }: Catalog,
   islands: readonly Island[],
-  tour: readonly Stop[],
 ): ReadonlyMap<string, string> | null {
   switch (view) {
     case 'tout':
@@ -231,11 +214,5 @@ function badgesFor(
           return count > 0 ? [[merchant.name, plural(count, 'rachat')]] : [];
         }),
       );
-    case 'tournee':
-      return new Map(tour.map(({ owner }, index) => [owner, String(index + 1)]));
   }
-}
-
-function emptyMessage(view: View): string {
-  return view === 'tournee' ? 'Ta liste de courses est vide.' : 'Aucune île ne correspond.';
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Item } from '@/domain/types';
 import { cheapestPrice } from '@/domain/watch';
 import { formatMoney } from '@/lib/format';
+import { askForNotifications } from '@/lib/notify';
 import ui from '@/styles/ui.module.css';
 import { useWatchlist, watchlist } from './watchStore';
 
@@ -17,10 +18,7 @@ export function WatchForm({ item }: { item: Item }) {
       startPrice: entry ? entry.startPrice : cheapestPrice(item),
       target: price > 0 ? price : null,
     });
-    // Le navigateur n'accepte cette demande qu'à la suite d'un clic.
-    if (price > 0 && 'Notification' in window && Notification.permission === 'default') {
-      void Notification.requestPermission();
-    }
+    if (price > 0) void askForNotifications();
   };
 
   return (

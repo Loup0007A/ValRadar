@@ -1,0 +1,41 @@
+.outcome {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.add {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+
+.loads {
+  background: var(--slot);
+  box-shadow: var(--bevel-in);
+}
+
+.loads li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 0.7rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.2rem 0 0.2rem 0.7rem;
+}
+
+.loads button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+
+.loads button:hover {
+  color: var(--bad);
+}
