@@ -3,12 +3,15 @@ import {
   auctionSchema,
   boardEntriesSchema,
   boardListSchema,
-  guildListSchema,
   guildSchema,
+  guildSummarySchema,
   playerSchema,
   shopPriceSchema,
   shopSchema,
   type ApiAuction,
+  type ApiBoardEntry,
+  type ApiGuild,
+  type ApiGuildSummary,
   type ApiPlayer,
   type ApiShop,
   type ApiShopPrice,
@@ -30,10 +33,18 @@ export class ApiError extends Error {
 }
 
 async function get(path: string, signal?: AbortSignal): Promise<unknown> {
-  const timeout = AbortSignal.timeout(TIMEOUT_MS);
-  const response = await fetch(`${BASE_URL}${path}`, {
-    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-  });
+  const request = () => {
+    const timeout = AbortSignal.timeout(TIMEOUT_MS);
+    return fetch(`${BASE_URL}${path}`, {
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    });
+  };
+  let response = await request();
+  if (response.status === 429) {
+    // L'API accepte 2 requêtes par seconde : une courte pause suffit.
+    await new Promise((resolve) => setTimeout(resolve, 1_200));
+    response = await request();
+  }
   if (!response.ok) throw new ApiError(response.status);
   const { data } = z.object({ data: z.unknown() }).parse(await response.json());
   return data;
@@ -45,12 +56,13 @@ async function getAll<T>(
   key: string,
   schema: z.ZodType<T>,
   signal?: AbortSignal,
+  pageSize = PAGE_SIZE,
 ): Promise<T[]> {
   const rows: T[] = [];
   let offset = 0;
 
   for (let page = 0; page < MAX_PAGES; page++) {
-    const data = await get(`${path}?limit=${PAGE_SIZE}&offset=${offset}`, signal);
+    const data = await get(`${path}?limit=${pageSize}&offset=${offset}`, signal);
     const { limit } = z.object({ limit: z.number().positive() }).parse(data);
     const pageRows = z.array(z.unknown()).parse((data as Record<string, unknown>)[key]);
     for (const row of pageRows) {
@@ -83,16 +95,14 @@ export async function fetchBoardIds(): Promise<string[]> {
 }
 
 /** L'API s'arrête aux 100 premiers joueurs de chaque classement. */
-export async function fetchBoardPlayers(boardId: string): Promise<string[]> {
+export async function fetchBoardEntries(boardId: string): Promise<ApiBoardEntry[]> {
   const path = `/leaderboard/boards/${encodeURIComponent(boardId)}/entries?limit=100`;
-  return boardEntriesSchema.parse(await get(path)).entries.map(({ playerName }) => playerName);
+  return boardEntriesSchema.parse(await get(path)).entries;
 }
 
-export async function fetchGuildIds(): Promise<string[]> {
-  return guildListSchema.parse(await get('/guild/guilds?limit=100')).guilds.map(({ id }) => id);
-}
+export const fetchGuilds = (signal?: AbortSignal): Promise<ApiGuildSummary[]> =>
+  getAll('/guild/guilds', 'guilds', guildSummarySchema, signal, 100);
 
-export async function fetchGuildPlayers(guildId: string): Promise<string[]> {
-  const guild = guildSchema.parse(await get(`/guild/guilds/${encodeURIComponent(guildId)}`));
-  return guild.members.list.map(({ player }) => player);
+export async function fetchGuild(id: string, signal?: AbortSignal): Promise<ApiGuild> {
+  return guildSchema.parse(await get(`/guild/guilds/${encodeURIComponent(id)}`, signal));
 }

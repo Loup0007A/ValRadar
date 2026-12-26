@@ -1,12 +1,17 @@
 import type { RouteObject } from 'react-router';
 import { DealsPage } from '@/features/deals/DealsPage';
 import { DuelPage } from '@/features/duel/DuelPage';
+import { GamePage } from '@/features/game/GamePage';
+import { GuildPage } from '@/features/guilds/GuildPage';
 import { HomePage } from '@/features/home/HomePage';
 import { ItemPage } from '@/features/items/ItemPage';
 import { ItemsPage } from '@/features/items/ItemsPage';
 import { ShoppingListPage } from '@/features/list/ShoppingListPage';
+import { MapPage } from '@/features/map/MapPage';
 import { MarketPage } from '@/features/market/MarketPage';
+import { MySpacePage } from '@/features/me/MySpacePage';
 import { PlayersPage } from '@/features/players/PlayersPage';
+import { ProfilePage } from '@/features/profile/ProfilePage';
 import { ErrorPage, NotFoundPage } from './ErrorPages';
 import { Layout, PageLayout } from './Layout';
 
@@ -24,6 +29,11 @@ export const routes: RouteObject[] = [
           { path: 'affaires', element: <DealsPage /> },
           { path: 'marche', element: <MarketPage /> },
           { path: 'joueurs', element: <PlayersPage /> },
+          { path: 'joueurs/:name', element: <ProfilePage /> },
+          { path: 'guildes/:guildId', element: <GuildPage /> },
+          { path: 'carte', element: <MapPage /> },
+          { path: 'moi', element: <MySpacePage /> },
+          { path: 'jeu', element: <GamePage /> },
           { path: 'duel', element: <DuelPage /> },
           { path: 'liste', element: <ShoppingListPage /> },
           { path: '*', element: <NotFoundPage /> },

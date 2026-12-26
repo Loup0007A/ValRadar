@@ -1,0 +1,10 @@
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.outcome {
+  margin-top: 0.4rem;
+  color: var(--muted);
+}

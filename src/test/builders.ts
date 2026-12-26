@@ -1,3 +1,4 @@
+import type { Visit } from '@/domain/activity';
 import type { ApiAuction, ApiPlayer, ApiShop, ApiShopPrice } from '@/api/schemas';
 
 let nextId = 0;
@@ -66,7 +67,19 @@ export function player(overrides: Partial<ApiPlayer> = {}): ApiPlayer {
     serverlevel: 10,
     money: 5000,
     playtime: { recordedSeconds: 7200 },
-    guild: { name: null },
+    guild: { id: null, name: null, role: null },
+    recommandation: '3',
+    ...overrides,
+  };
+}
+
+export function visit(overrides: Partial<Visit> = {}): Visit {
+  return {
+    firstSeen: 0,
+    lastSeen: 0,
+    isOnline: false,
+    playtimeHours: 5,
+    money: 1000,
     ...overrides,
   };
 }

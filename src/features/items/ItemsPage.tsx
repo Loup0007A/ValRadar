@@ -133,7 +133,7 @@ function Results({ catalog, query, category, sort }: ResultsProps) {
       <p className={ui.muted} role="status">
         {plural(items.length, 'objet')}, prix conseillé à l'unité
       </p>
-      <ul className={styles.grid}>
+      <ul className={ui.tiles}>
         {items.map((item) => (
           <li key={item.id}>
             <ItemLink item={item} detail={describeOffers(item)}>

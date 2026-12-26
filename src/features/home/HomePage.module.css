@@ -55,6 +55,24 @@
   gap: 0.25rem 1.5rem;
 }
 
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+  margin-top: 2.75rem;
+}
+
+.tool {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  text-decoration: none;
+}
+
+.tool:hover {
+  filter: brightness(1.15);
+}
+
 @media (width >= 90rem) {
   .hero {
     background-size: cover;

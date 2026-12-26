@@ -1,11 +1,23 @@
-import { useActivityArchive } from '@/api/queries';
+import { useActivityArchive, useBoardsArchive } from '@/api/queries';
 import type { ActivityArchive } from '@/api/archive';
 import { BarList } from '@/components/charts/BarList';
 import { LineChart } from '@/components/charts/LineChart';
 import { Notice } from '@/components/Notice';
+import { PlayerLink } from '@/components/PlayerLink';
 import { StatRow } from '@/components/StatRow';
+import { describeWealth, mostVersatile } from '@/domain/boards';
 import { DuelForm } from '@/features/duel/DuelForm';
-import { formatDate, formatNumber, formatPercent, formatShortDate, plural } from '@/lib/format';
+import { GuildList } from '@/features/guilds/GuildList';
+import { PlayerSearch } from '@/features/profile/PlayerSearch';
+import {
+  formatCompactMoney,
+  formatDate,
+  formatNumber,
+  formatPercent,
+  formatPlaytime,
+  formatShortDate,
+  plural,
+} from '@/lib/format';
 import { usePageTitle } from '@/lib/usePageTitle';
 import ui from '@/styles/ui.module.css';
 import { CohortTable } from './CohortTable';
@@ -20,9 +32,11 @@ export function PlayersPage() {
       <header className={ui.header}>
         <h1>Joueurs</h1>
         <p className={ui.lead}>
-          Combien de nouveaux restent sur Valane, et depuis quand les autres sont partis.
+          Ouvre le profil de n'importe quel joueur, ou regarde combien de nouveaux restent sur
+          Valane.
         </p>
       </header>
+      <PlayerSearch />
       {data ? (
         <Activity activity={data} />
       ) : (
@@ -32,6 +46,11 @@ export function PlayersPage() {
             : "Les statistiques d'activité ne sont pas disponibles pour l'instant. Reviens un peu plus tard."}
         </Notice>
       )}
+      <Elite />
+      <section className={ui.section}>
+        <h2>Guildes</h2>
+        <GuildList />
+      </section>
       <section className={ui.section}>
         <header>
           <h2>Comparer deux joueurs</h2>
@@ -67,9 +86,9 @@ function Activity({ activity }: { activity: ActivityArchive }) {
       />
       <Notice>
         <p>
-          L'API ne donne pas la liste de tous les joueurs. Ces chiffres portent sur ceux qu'elle
-          cite dans les classements, les guildes et les shops : ils sont plus actifs que la moyenne,
-          donc la vraie rétention est sans doute plus basse.
+          Ni l'API ni valane.fr ne donnent la liste de tous les joueurs. Ces chiffres portent sur
+          ceux qui apparaissent dans les classements, les guildes et les shops : ils sont plus
+          actifs que la moyenne, donc la vraie rétention est sans doute plus basse.
         </p>
         <p className={ui.muted}>
           Calculé le {formatDate(activity.updatedAt)}, sans enregistrer aucun pseudo.
@@ -102,22 +121,11 @@ function Activity({ activity }: { activity: ActivityArchive }) {
             />
           </div>
         </section>
-        <section className={ui.section}>
-          <header>
-            <h2>Dernière venue</h2>
-            <p className={ui.muted}>Tous les joueurs connus, anciens compris.</p>
-          </header>
-          <div className={ui.panel}>
-            <BarList
-              bars={lastSeen.map(({ label, count }) => ({
-                key: label,
-                label,
-                value: count,
-                text: formatNumber(count),
-              }))}
-            />
-          </div>
-        </section>
+        <BucketSection
+          title="Dernière venue"
+          description="Tous les joueurs connus, anciens compris."
+          buckets={lastSeen}
+        />
       </div>
       {activity.cohorts.length > 0 && (
         <section className={ui.section}>
@@ -132,6 +140,46 @@ function Activity({ activity }: { activity: ActivityArchive }) {
           </div>
         </section>
       )}
+      <div className={ui.columns}>
+        <BucketSection
+          title="Temps de jeu"
+          description={
+            activity.medianPlaytimeHours === null
+              ? ''
+              : `La moitié des joueurs connus dépasse ${formatPlaytime(activity.medianPlaytimeHours * 3600)}.`
+          }
+          buckets={activity.playtime}
+        />
+        <BucketSection
+          title="Anciens ou nouveaux ?"
+          description="Année d'arrivée des joueurs vus ces 7 derniers jours."
+          buckets={activity.activeByYear}
+        />
+      </div>
+      <section className={ui.section}>
+        <header>
+          <h2>Heures de départ</h2>
+          <p className={ui.muted}>
+            Quand les joueurs quittent le serveur, à l'heure de Paris. Juste avant le pic, il y a du
+            monde.
+          </p>
+        </header>
+        <div className={ui.panel}>
+          <LineChart
+            title="Départs par heure"
+            points={activity.leavingHours.map((count, hour) => ({
+              x: hour,
+              y: count,
+              label: `${hour} h`,
+              detail: `de ${hour} h à ${hour + 1} h`,
+            }))}
+            formatY={formatNumber}
+            range={[0, Math.max(...activity.leavingHours)]}
+            xHeading="Heure"
+            yHeading="Départs"
+          />
+        </div>
+      </section>
       {daily.length >= MIN_DAILY_POINTS && (
         <section className={ui.section}>
           <h2>Joueurs actifs par jour</h2>
@@ -151,5 +199,78 @@ function Activity({ activity }: { activity: ActivityArchive }) {
         </section>
       )}
     </>
+  );
+}
+
+interface BucketSectionProps {
+  title: string;
+  description: string;
+  buckets: ActivityArchive['lastSeen'];
+}
+
+function BucketSection({ title, description, buckets }: BucketSectionProps) {
+  return (
+    <section className={ui.section}>
+      <header>
+        <h2>{title}</h2>
+        <p className={ui.muted}>{description}</p>
+      </header>
+      <div className={ui.panel}>
+        <BarList
+          bars={buckets.map(({ label, count }) => ({
+            key: label,
+            label,
+            value: count,
+            text: formatNumber(count),
+          }))}
+        />
+      </div>
+    </section>
+  );
+}
+
+function Elite() {
+  const { data } = useBoardsArchive();
+  if (!data) return null;
+  const wealth = describeWealth(data);
+  return (
+    <div className={ui.columns}>
+      {wealth && (
+        <section className={ui.section}>
+          <header>
+            <h2>À qui appartient l'argent ?</h2>
+            <p className={ui.muted}>
+              Part des {formatCompactMoney(wealth.total)} détenus par les 100 plus riches.
+            </p>
+          </header>
+          <div className={ui.panel}>
+            <BarList
+              bars={wealth.shares.map(({ count, share }) => ({
+                key: String(count),
+                label: count === 1 ? 'Le plus riche' : `Les ${count} plus riches`,
+                value: share,
+                text: formatPercent(share),
+              }))}
+            />
+          </div>
+        </section>
+      )}
+      <section className={ui.section}>
+        <header>
+          <h2>Les plus polyvalents</h2>
+          <p className={ui.muted}>Présents dans le plus de top 10 à la fois.</p>
+        </header>
+        <div className={ui.panel}>
+          <BarList
+            bars={mostVersatile(data, 5).map(({ name, boards }) => ({
+              key: name,
+              label: <PlayerLink name={name} />,
+              value: boards,
+              text: plural(boards, 'top 10', 'top 10'),
+            }))}
+          />
+        </div>
+      </section>
+    </div>
   );
 }

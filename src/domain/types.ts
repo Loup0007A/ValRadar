@@ -8,6 +8,8 @@ export interface Location {
 export interface Offer {
   id: string;
   source: 'shop' | 'auction';
+  /** Ce que fait le propriétaire : vendre ou racheter. */
+  side: 'sell' | 'buy';
   owner: string;
   unitPrice: number;
   /** Quantité vendue, ou encore acceptée par un shop acheteur. */
@@ -53,8 +55,8 @@ export interface Item {
   buyers: Offer[];
   /** Annonces de l'hôtel des ventes, de la moins chère à la plus chère. */
   auctions: Offer[];
-  /** Shops de ce nom sans stock, ou sans place pour les acheteurs. */
-  emptyShops: number;
+  /** Shops à l'arrêt : vendeurs sans stock ou acheteurs sans place. */
+  idle: Offer[];
   identity: Identity;
   history: History | null;
   estimate: Estimate | null;

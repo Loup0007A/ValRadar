@@ -6,10 +6,6 @@
   padding: 0.7rem 1rem;
 }
 
-.owner {
-  overflow-wrap: anywhere;
-}
-
 @media (width < 36rem) {
   .offer {
     grid-template-columns: 1fr auto;

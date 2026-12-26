@@ -14,10 +14,32 @@ const shortDate = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'shor
 /** 1,5 M$ : pour les axes et les totaux, où le détail gêne la lecture. */
 export const formatCompactMoney = (value: number): string =>
   value < 10_000 ? formatMoney(value) : `${compact.format(value)}\u00a0$`;
+export const formatCompact = (value: number): string =>
+  value < 100_000 ? formatNumber(value) : compact.format(value);
 export const formatShortDate = (date: number | string): string => shortDate.format(new Date(date));
 export const formatPercent = (value: number): string => percent.format(value);
 export const formatDate = (iso: string): string => date.format(new Date(iso));
 export const formatTime = (timestamp: number | string): string => time.format(new Date(timestamp));
+
+const relative = new Intl.RelativeTimeFormat(LOCALE, { numeric: 'auto' });
+const AGO_STEPS = [
+  { unit: 'year', seconds: 31_557_600 },
+  { unit: 'month', seconds: 2_629_800 },
+  { unit: 'day', seconds: 86_400 },
+  { unit: 'hour', seconds: 3_600 },
+  { unit: 'minute', seconds: 60 },
+] as const;
+
+export function formatAgo(iso: string, now = Date.now()): string {
+  const elapsed = Math.max(0, (now - Date.parse(iso)) / 1000);
+  const step = AGO_STEPS.find(({ seconds }) => elapsed >= seconds);
+  return step ? relative.format(-Math.floor(elapsed / step.seconds), step.unit) : "à l'instant";
+}
+
+/** « 12 % de plus » ou « 12 % de moins » que la référence. */
+export function formatGap(gap: number, more = 'au-dessus', less = 'en dessous'): string {
+  return `${formatPercent(Math.abs(gap))} ${gap > 0 ? more : less}`;
+}
 
 export function formatPlaytime(seconds: number): string {
   return `${formatNumber(Math.floor(seconds / 3600))}\u00a0h`;

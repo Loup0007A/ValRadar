@@ -328,6 +328,58 @@ export const SPRITES = {
 ..sssssssss.
 ...ttttttt..
 ............`,
+  map: `
+............
+.bbb.aaabbb.
+.bbbaaaabbb.
+.bcbaacabbb.
+.bbbcaaabcb.
+.bbbacaacbb.
+.bbbaacabbb.
+.bcbaaaabcb.
+.bbbaaacbbb.
+.bbbaaaabbb.
+.b..aaa...b.
+............`,
+  star: `
+............
+.....aa.....
+.....aa.....
+....abba....
+.aaaabbaaaa.
+..abbbbbba..
+...abbbba...
+...abbbba...
+..abbaabba..
+..aba..aba..
+..a......a..
+............`,
+  face: `
+............
+..tttttttt..
+..tttttttt..
+..taaaaaat..
+..aaaaaaaa..
+..awcaacwa..
+..aaaaaaaa..
+..aaaccaaa..
+..aattttaa..
+..aaattaaa..
+..aaaaaaaa..
+............`,
+  dice: `
+............
+.bbbbbbbbbb.
+.bccbbbbccb.
+.bccbbbbccb.
+.bbbbbbbbbb.
+.bbbbccbbbb.
+.bbbbccbbbb.
+.bbbbbbbbbb.
+.bccbbbbccb.
+.bccbbbbccb.
+.bbbbbbbbbb.
+............`,
 } as const;
 
 export type SpriteName = keyof typeof SPRITES;

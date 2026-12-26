@@ -1,13 +1,17 @@
 import { Link } from 'react-router';
+import { CopyButton } from '@/components/CopyButton';
 import { CopyLocation } from '@/components/CopyLocation';
 import { MarketView } from '@/components/MarketView';
 import { Notice } from '@/components/Notice';
+import { PlayerLink } from '@/components/PlayerLink';
 import { PixelIcon } from '@/components/pixel/PixelIcon';
 import { planShopping, type ListEntry, type ShoppingPlan } from '@/domain/shoppingPlan';
 import { formatMoney, formatNumber } from '@/lib/format';
 import { usePageTitle } from '@/lib/usePageTitle';
 import ui from '@/styles/ui.module.css';
 import { QuantityInput } from './QuantityInput';
+import { SharedList } from './SharedList';
+import { encodeList } from './shareList';
 import styles from './ShoppingListPage.module.css';
 import { shoppingList, useShoppingList } from './shoppingListStore';
 
@@ -23,6 +27,7 @@ export function ShoppingListPage() {
           Chaque objet est pris dans les shops les moins chers. La liste reste dans ce navigateur.
         </p>
       </header>
+      <SharedList />
       {entries.length === 0 ? (
         <Notice>
           <p>Ta liste est vide. Ouvre un objet et choisis une quantité pour l'ajouter.</p>
@@ -70,15 +75,23 @@ function Entries({ entries }: { entries: readonly ListEntry[] }) {
           </li>
         ))}
       </ul>
-      <button
-        type="button"
-        className={`${ui.buttonQuiet} ${styles.clear}`}
-        onClick={() => {
-          shoppingList.clear();
-        }}
-      >
-        Vider la liste
-      </button>
+      <div className={ui.actions}>
+        <CopyButton
+          text={`${window.location.origin}/liste?partage=${encodeURIComponent(encodeList(entries))}`}
+          className={ui.buttonQuiet}
+        >
+          Copier le lien de la liste
+        </CopyButton>
+        <button
+          type="button"
+          className={ui.buttonQuiet}
+          onClick={() => {
+            shoppingList.replace([]);
+          }}
+        >
+          Vider la liste
+        </button>
+      </div>
     </section>
   );
 }
@@ -107,7 +120,9 @@ function Plan({ plan: { stops, missing, total } }: { plan: ShoppingPlan }) {
           {stops.map((stop) => (
             <li key={stop.owner} className={styles.stop}>
               <div className={styles.stopHeader}>
-                <h3>Chez {stop.owner}</h3>
+                <h3>
+                  <PlayerLink name={stop.owner} />
+                </h3>
                 <strong className={ui.number}>{formatMoney(stop.cost)}</strong>
               </div>
               <ul className={ui.section}>

@@ -1,14 +1,26 @@
 import { Link } from 'react-router';
+import { useMarketArchive } from '@/api/queries';
 import { BarList } from '@/components/charts/BarList';
+import { LineChart } from '@/components/charts/LineChart';
 import { ItemLink } from '@/components/ItemLink';
 import { MarketView } from '@/components/MarketView';
 import { Notice } from '@/components/Notice';
+import { PlayerLink } from '@/components/PlayerLink';
 import { StatRow } from '@/components/StatRow';
 import type { Catalog } from '@/domain/catalog';
+import { priceIndex } from '@/domain/priceArchive';
 import { CATEGORIES, categoryOf } from '@/domain/category';
+import { listMerchants } from '@/domain/merchants';
 import { findPriceMoves, topSelling, turnover, type PriceMove } from '@/domain/trade';
 import type { Item } from '@/domain/types';
-import { formatCompactMoney, formatMoney, formatNumber, formatPercent } from '@/lib/format';
+import {
+  formatCompactMoney,
+  formatMoney,
+  formatNumber,
+  formatPercent,
+  formatShortDate,
+  formatTime,
+} from '@/lib/format';
 import { usePageTitle } from '@/lib/usePageTitle';
 import ui from '@/styles/ui.module.css';
 
@@ -33,7 +45,7 @@ export function MarketPage() {
 function Overview({ catalog: { items } }: { catalog: Catalog }) {
   const traded = topSelling(items, items.length);
   const activeShops = sum(items, ({ sellers, buyers }) => sellers.length + buyers.length);
-  const emptyShops = sum(items, (item) => item.emptyShops);
+  const emptyShops = sum(items, ({ idle }) => idle.length);
   return (
     <>
       <StatRow
@@ -82,8 +94,67 @@ function Overview({ catalog: { items } }: { catalog: Catalog }) {
           </div>
         </section>
       </div>
+      <section className={ui.section}>
+        <header>
+          <h2>Plus gros commerçants</h2>
+          <p className={ui.muted}>Valeur du stock en vente, au prix conseillé quand il existe.</p>
+        </header>
+        <div className={ui.panel}>
+          <BarList
+            bars={listMerchants(items)
+              .slice(0, TOP_COUNT)
+              .map(({ name, stockValue }) => ({
+                key: name,
+                label: <PlayerLink name={name} />,
+                value: stockValue,
+                text: formatCompactMoney(stockValue),
+              }))}
+          />
+        </div>
+      </section>
+      <PriceIndex />
       <PriceMoves moves={findPriceMoves(items)} />
     </>
+  );
+}
+
+const MIN_INDEX_POINTS = 3;
+
+function PriceIndex() {
+  const { data } = useMarketArchive();
+  if (!data) return null;
+  const points = priceIndex(data);
+  return (
+    <section className={ui.section}>
+      <header>
+        <h2>Coût de la vie</h2>
+        <p className={ui.muted}>
+          Évolution moyenne de tous les prix, 100 au début du suivi. Au-dessus de 100, la vie est
+          plus chère.
+        </p>
+      </header>
+      {points.length >= MIN_INDEX_POINTS ? (
+        <div className={ui.panel}>
+          <LineChart
+            title="Indice des prix"
+            points={points.map(({ time, price }) => ({
+              x: time,
+              y: price,
+              label: formatShortDate(time),
+              detail: `${formatShortDate(time)} à ${formatTime(time)}`,
+            }))}
+            formatY={(value) => formatNumber(Math.round(value * 10) / 10)}
+            xHeading="Date"
+            yHeading="Indice"
+          />
+        </div>
+      ) : (
+        <Notice>
+          Le suivi vient de commencer. La courbe apparaîtra après quelques relevés, à raison d'un
+          toutes les 6 heures.
+        </Notice>
+      )}
+    </section>
   );
 }
 

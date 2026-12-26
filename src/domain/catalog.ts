@@ -65,7 +65,7 @@ function toItem(group: Group, prices: readonly ApiShopPrice[], isOnlyName: boole
     sellers: sellers.sort((a, b) => a.unitPrice - b.unitPrice),
     buyers: buyers.sort((a, b) => b.unitPrice - a.unitPrice),
     auctions: auctions.sort((a, b) => a.unitPrice - b.unitPrice),
-    emptyShops: group.shops.length - active.length,
+    idle: group.shops.filter((shop) => shop.remainingStock <= 0).map(shopToOffer),
     identity,
     history,
     estimate: estimatePrice({
@@ -136,6 +136,7 @@ function shopToOffer(shop: ApiShop): Offer {
   return {
     id: shop.id,
     source: 'shop',
+    side: shop.type,
     owner: shop.ownerName,
     unitPrice: shopUnitPrice(shop),
     quantity: shop.remainingStock,
@@ -147,6 +148,7 @@ function auctionToOffer(auction: ApiAuction): Offer {
   return {
     id: auction.id,
     source: 'auction',
+    side: 'sell',
     owner: auction.sellerName,
     unitPrice: auction.unitPrice,
     quantity: auction.amount,

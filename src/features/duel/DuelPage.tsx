@@ -3,6 +3,7 @@ import { ApiError } from '@/api/client';
 import { usePlayer } from '@/api/queries';
 import type { ApiPlayer } from '@/api/schemas';
 import { Notice } from '@/components/Notice';
+import { PlayerLink } from '@/components/PlayerLink';
 import { PixelIcon } from '@/components/pixel/PixelIcon';
 import { usePageTitle } from '@/lib/usePageTitle';
 import ui from '@/styles/ui.module.css';
@@ -63,8 +64,12 @@ function DuelTable({ left, right }: { left: ApiPlayer; right: ApiPlayer }) {
         <thead>
           <tr>
             <td />
-            <th scope="col">{left.player}</th>
-            <th scope="col">{right.player}</th>
+            <th scope="col">
+              <PlayerLink name={left.player} />
+            </th>
+            <th scope="col">
+              <PlayerLink name={right.player} />
+            </th>
           </tr>
         </thead>
         <tbody>

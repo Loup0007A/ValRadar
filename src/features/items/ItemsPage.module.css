@@ -30,17 +30,6 @@
   font-weight: 650;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
-  gap: 0.6rem;
-}
-
-.grid > li {
-  background: var(--panel);
-  box-shadow: var(--bevel-out);
-}
-
 @media (width < 40rem) {
   .filters {
     grid-template-columns: minmax(0, 1fr);

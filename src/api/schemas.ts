@@ -53,19 +53,44 @@ export const playerSchema = z.object({
   serverlevel: z.number().nullable(),
   money: z.number().nullable(),
   playtime: z.object({ recordedSeconds: z.number().nullable() }),
-  guild: z.object({ name: z.string().nullable() }).nullable(),
+  guild: z
+    .object({ id: z.string().nullable(), name: z.string().nullable(), role: z.string().nullable() })
+    .nullable(),
+  recommandation: z.string().nullable(),
 });
 
 export const boardListSchema = z.object({ boards: z.array(z.object({ id: z.string() })) });
 export const boardEntriesSchema = z.object({
-  entries: z.array(z.object({ playerName: z.string() })),
+  entries: z.array(
+    z.object({ playerName: z.string(), score: z.number(), formattedScore: z.string() }),
+  ),
 });
-export const guildListSchema = z.object({ guilds: z.array(z.object({ id: z.string() })) });
-export const guildSchema = z.object({
-  members: z.object({ list: z.array(z.object({ player: z.string() })) }),
+const guildBaseSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  prefix: z.string().nullable(),
+  tier: z.number(),
+  master: z.string().nullable(),
+});
+export const guildSummarySchema = guildBaseSchema.extend({
+  members: z.object({ count: z.number(), max: z.number().nullable() }),
+});
+export const guildSchema = guildBaseSchema.extend({
+  bank: z.number().nullable(),
+  members: z.object({
+    count: z.number(),
+    max: z.number().nullable(),
+    list: z.array(
+      z.object({ player: z.string(), role: z.string().nullable(), online: z.boolean() }),
+    ),
+  }),
+  allies: z.object({ list: z.array(z.object({ id: z.string(), name: z.string() })) }),
 });
 
 export type ApiShop = z.infer<typeof shopSchema>;
 export type ApiShopPrice = z.infer<typeof shopPriceSchema>;
 export type ApiAuction = z.infer<typeof auctionSchema>;
 export type ApiPlayer = z.infer<typeof playerSchema>;
+export type ApiBoardEntry = z.infer<typeof boardEntriesSchema>['entries'][number];
+export type ApiGuildSummary = z.infer<typeof guildSummarySchema>;
+export type ApiGuild = z.infer<typeof guildSchema>;

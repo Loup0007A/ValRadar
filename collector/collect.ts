@@ -3,7 +3,7 @@
  *
  *   npm run collect -- <dossier>
  *
- * Les prix sont ajoutés à chaque passage. L'activité, qui demande plusieurs centaines de requêtes,
+ * Les prix sont ajoutés et les classements remplacés à chaque passage. L'activité, qui demande plusieurs centaines de requêtes,
  * n'est recalculée qu'une fois par jour.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -14,7 +14,7 @@ import { fetchAuctions, fetchShopPrices, fetchShops } from '@/api/client';
 import { summarizeActivity } from '@/domain/activity';
 import { buildCatalog } from '@/domain/catalog';
 import { appendPrices } from '@/domain/priceArchive';
-import { collectVisits } from './visits';
+import { collectBoards, collectVisits } from './players';
 
 const ACTIVITY_INTERVAL_MS = 20 * 3_600_000;
 
@@ -41,9 +41,14 @@ const market = (await load('market.json', marketArchiveSchema)) ?? { times: [], 
 await save('market.json', appendPrices(market, catalog.items, Date.now()));
 console.log(`Prix : ${catalog.items.length} objets`);
 
+const { boards, names } = await collectBoards();
+await save('boards.json', { updatedAt: new Date().toISOString(), boards });
+console.log(`Classements : ${Object.keys(boards).length}`);
+
 const activity = await load('activity.json', activityArchiveSchema);
 if (!activity || Date.now() - Date.parse(activity.updatedAt) > ACTIVITY_INTERVAL_MS) {
-  const visits = await collectVisits(shops.map((shop) => shop.ownerName));
+  for (const { ownerName } of shops) names.add(ownerName);
+  const visits = await collectVisits(names);
   await save('activity.json', summarizeActivity(visits, Date.now(), activity?.daily ?? []));
   console.log(`Activité : ${visits.length} joueurs`);
 }

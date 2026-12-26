@@ -19,14 +19,31 @@
 }
 
 .results {
+  margin-top: 0.4rem;
+}
+
+.floating {
   position: absolute;
   z-index: 5;
-  inset: calc(100% + 0.4rem) 0 auto;
+  inset: 100% 0 auto;
   box-shadow:
     var(--bevel-out),
     0 12px 30px rgb(0 0 0 / 0.55);
 }
 
-.empty {
-  padding: 0.9rem 1rem;
+.player {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.6rem 0.8rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.player:hover {
+  background: var(--panel-light);
+}
+
+.player:focus-visible {
+  outline-offset: -3px;
 }

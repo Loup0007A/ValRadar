@@ -40,3 +40,22 @@ export function priceSeries(archive: MarketArchive, itemId: string): PricePoint[
     return price === null || time === undefined ? [] : [{ time: Date.parse(time), price }];
   });
 }
+
+/**
+ * Indice du coût de la vie, 100 au premier relevé : moyenne géométrique des variations des objets
+ * présents d'un relevé au suivant. Un objet qui apparaît ou disparaît ne le fait donc pas bouger.
+ */
+export function priceIndex({ times, prices }: MarketArchive): PricePoint[] {
+  const rows = Object.values(prices);
+  let index = 100;
+  return times.map((time, position) => {
+    const changes = rows.flatMap((row) => {
+      const [before, after] = [row[position - 1], row[position]];
+      return before && after ? [Math.log(after / before)] : [];
+    });
+    if (changes.length > 0) {
+      index *= Math.exp(changes.reduce((sum, change) => sum + change, 0) / changes.length);
+    }
+    return { time: Date.parse(time), price: index };
+  });
+}

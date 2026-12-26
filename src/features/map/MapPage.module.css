@@ -1,0 +1,108 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: end;
+  justify-content: space-between;
+}
+
+.frame {
+  height: min(44rem, 74dvh);
+  overflow: auto;
+  background-color: #0f2f38;
+  background-image:
+    linear-gradient(90deg, rgb(160 220 210 / 0.1) 18px, transparent 18px),
+    linear-gradient(90deg, transparent 60px, rgb(160 220 210 / 0.08) 60px 72px, transparent 72px);
+  background-position:
+    0 0,
+    30px 40px;
+  background-size:
+    96px 80px,
+    140px 112px;
+  background-attachment: local;
+  box-shadow: var(--bevel-in);
+  cursor: grab;
+}
+
+.frame:active {
+  cursor: grabbing;
+}
+
+.world {
+  position: relative;
+}
+
+.island {
+  position: absolute;
+  translate: -50% -50%;
+}
+
+.link {
+  display: grid;
+  justify-items: center;
+  color: var(--text);
+  text-align: center;
+  text-decoration: none;
+  user-select: none;
+}
+
+.link img {
+  image-rendering: pixelated;
+}
+
+.link:hover {
+  filter: brightness(1.2);
+}
+
+.name {
+  margin-top: -0.6rem;
+  padding: 0.05rem 0.45rem;
+  background: rgb(8 18 20 / 0.82);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.detail {
+  display: none;
+  padding: 0.15rem 0.45rem;
+  background: rgb(8 18 20 / 0.92);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.island:hover,
+.island:focus-within {
+  z-index: 2;
+}
+
+.link:hover .detail,
+.link:focus-visible .detail {
+  display: block;
+}
+
+.dimmed {
+  opacity: 0.22;
+}
+
+.found .name {
+  background: var(--gold);
+  color: #1d1503;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.1rem;
+}
+
+.legend li {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.swatch {
+  width: 0.8rem;
+  height: 0.8rem;
+}

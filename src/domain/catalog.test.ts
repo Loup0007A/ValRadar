@@ -29,7 +29,7 @@ describe('buildCatalog', () => {
     );
     expect(item.sellers.map((offer) => offer.unitPrice)).toEqual([9, 12]);
     expect(item.buyers.map((offer) => offer.unitPrice)).toEqual([7, 5]);
-    expect(item.emptyShops).toBe(1);
+    expect(item.idle.map((offer) => offer.unitPrice)).toEqual([1]);
   });
 
   it("rattache l'historique dont les bornes sont celles des shops actifs", () => {

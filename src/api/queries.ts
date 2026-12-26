@@ -1,7 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { buildCatalog, type Catalog } from '@/domain/catalog';
-import { fetchActivityArchive, fetchMarketArchive } from './archive';
-import { ApiError, fetchAuctions, fetchPlayer, fetchShopPrices, fetchShops } from './client';
+import { fetchActivityArchive, fetchBoardsArchive, fetchMarketArchive } from './archive';
+import {
+  ApiError,
+  fetchAuctions,
+  fetchGuild,
+  fetchGuilds,
+  fetchPlayer,
+  fetchShopPrices,
+  fetchShops,
+} from './client';
 
 const REFRESH_MS = 2 * 60_000;
 
@@ -38,9 +46,31 @@ export function usePlayer(name: string) {
     queryFn: ({ signal }) => fetchPlayer(name, signal),
     enabled: name !== '',
     staleTime: REFRESH_MS,
-    retry: (count, error) => !(error instanceof ApiError && error.status < 500) && count < 2,
+    retry: retryUnlessRefused,
   });
 }
+
+export function useGuilds() {
+  return useQuery({
+    queryKey: ['guilds'],
+    queryFn: ({ signal }) => fetchGuilds(signal),
+    staleTime: REFRESH_MS,
+  });
+}
+
+export function useGuild(id: string) {
+  return useQuery({
+    queryKey: ['guild', id],
+    queryFn: ({ signal }) => fetchGuild(id, signal),
+    enabled: id !== '',
+    staleTime: REFRESH_MS,
+    retry: retryUnlessRefused,
+  });
+}
+
+/** Insister sur un joueur ou une guilde qui n'existe pas ne sert à rien. */
+const retryUnlessRefused = (count: number, error: Error): boolean =>
+  !(error instanceof ApiError && error.status < 500) && count < 2;
 
 export function useMarketArchive() {
   return useQuery({
@@ -54,6 +84,14 @@ export function useActivityArchive() {
   return useQuery({
     queryKey: ['archive', 'activity'],
     queryFn: ({ signal }) => fetchActivityArchive(signal),
+    staleTime: Infinity,
+  });
+}
+
+export function useBoardsArchive() {
+  return useQuery({
+    queryKey: ['archive', 'boards'],
+    queryFn: ({ signal }) => fetchBoardsArchive(signal),
     staleTime: Infinity,
   });
 }

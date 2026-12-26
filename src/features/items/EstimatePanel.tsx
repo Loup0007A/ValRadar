@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Notice } from '@/components/Notice';
+import { PlayerLink } from '@/components/PlayerLink';
 import { ItemIcon } from '@/components/pixel/ItemIcon';
 import type { Confidence, Estimate, History, Item } from '@/domain/types';
 import { formatMoney, formatNumber, formatPercent, plural } from '@/lib/format';
@@ -42,11 +43,17 @@ export function EstimatePanel({ item }: { item: Item }) {
         </Notice>
       )}
       <dl className={styles.facts}>
-        <Fact label="Pour l'acheter" detail={cheapest && `chez ${cheapest.owner}`}>
+        <Fact
+          label="Pour l'acheter"
+          detail={cheapest && <PlayerLink name={cheapest.owner} size={16} />}
+        >
           {cheapest ? `dès ${formatMoney(cheapest.unitPrice)}` : 'En rupture'}
         </Fact>
         {bestBuyer && (
-          <Fact label="Pour le vendre tout de suite" detail={`à ${bestBuyer.owner}`}>
+          <Fact
+            label="Pour le vendre tout de suite"
+            detail={<PlayerLink name={bestBuyer.owner} size={16} />}
+          >
             {formatMoney(bestBuyer.unitPrice)}
           </Fact>
         )}

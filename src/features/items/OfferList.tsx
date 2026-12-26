@@ -1,4 +1,5 @@
 import { CopyLocation } from '@/components/CopyLocation';
+import { PlayerLink } from '@/components/PlayerLink';
 import type { Offer } from '@/domain/types';
 import { formatMoney, formatNumber, formatTime } from '@/lib/format';
 import ui from '@/styles/ui.module.css';
@@ -21,7 +22,7 @@ export function OfferList({ title, offers, quantityLabel }: OfferListProps) {
           <li key={offer.id} className={styles.offer}>
             <strong className={ui.price}>{formatMoney(offer.unitPrice)}</strong>
             <div>
-              <p className={styles.owner}>{offer.owner}</p>
+              <PlayerLink name={offer.owner} />
               <p className={ui.muted}>
                 {formatNumber(offer.quantity)} {quantityLabel}
               </p>

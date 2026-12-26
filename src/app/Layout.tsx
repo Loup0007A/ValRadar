@@ -1,6 +1,10 @@
 import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
 import { useMarket } from '@/api/queries';
 import { PixelIcon } from '@/components/pixel/PixelIcon';
+import { useMe } from '@/features/me/meStore';
+import { SearchDialog } from '@/features/search/SearchDialog';
+import { useWatchNotifications, useWatchStatuses } from '@/features/watch/useWatchStatuses';
+import { PlayerHead } from '@/components/PlayerLink';
 import { useShoppingList } from '@/features/list/shoppingListStore';
 import { formatTime, plural } from '@/lib/format';
 import ui from '@/styles/ui.module.css';
@@ -10,12 +14,16 @@ const LINKS = [
   { to: '/objets', label: 'Objets', icon: 'block', color: '#5da84f' },
   { to: '/affaires', label: 'Affaires', icon: 'bag', color: '#d9a441' },
   { to: '/marche', label: 'Marché', icon: 'chart', color: '#63d694' },
+  { to: '/carte', label: 'Carte', icon: 'map', color: '#5da84f' },
   { to: '/joueurs', label: 'Joueurs', icon: 'people', color: '#6fb4e8' },
-  { to: '/liste', label: 'Liste', icon: 'basket', color: '#a9793f' },
 ] as const;
 
 export function Layout() {
   const listCount = useShoppingList().length;
+  const me = useMe();
+  const statuses = useWatchStatuses();
+  useWatchNotifications(statuses);
+  const alertCount = statuses.filter(({ isTriggered }) => isTriggered).length;
   const { dataUpdatedAt } = useMarket();
 
   return (
@@ -31,15 +39,22 @@ export function Layout() {
               <NavLink key={to} to={to} className={styles.link}>
                 <PixelIcon name={icon} color={color} />
                 {label}
-                {to === '/liste' && listCount > 0 && (
-                  <span className={styles.count}>
-                    {listCount}
-                    <span className={ui.srOnly}> ({plural(listCount, 'objet')})</span>
-                  </span>
-                )}
               </NavLink>
             ))}
           </nav>
+          <div className={styles.tools}>
+            <SearchDialog className={styles.tool} />
+            <NavLink to="/liste" className={styles.tool} title="Liste de courses">
+              <PixelIcon name="basket" />
+              <span className={ui.srOnly}>Liste de courses</span>
+              <Count value={listCount} unit="objet" />
+            </NavLink>
+            <NavLink to="/moi" className={styles.tool} title="Mon espace">
+              {me ? <PlayerHead name={me} /> : <PixelIcon name="face" color="#d9a27a" />}
+              <span className={ui.srOnly}>Mon espace</span>
+              <Count value={alertCount} unit="alerte" />
+            </NavLink>
+          </div>
         </div>
         <div className={styles.garland} />
       </header>
@@ -54,6 +69,16 @@ export function Layout() {
       </footer>
       <ScrollRestoration />
     </>
+  );
+}
+
+function Count({ value, unit }: { value: number; unit: string }) {
+  if (value === 0) return null;
+  return (
+    <span className={styles.count}>
+      {value}
+      <span className={ui.srOnly}> ({plural(value, unit)})</span>
+    </span>
   );
 }
 

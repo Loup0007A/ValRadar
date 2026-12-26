@@ -1,0 +1,13 @@
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.head {
+  flex-shrink: 0;
+  background: var(--slot);
+  image-rendering: pixelated;
+}
