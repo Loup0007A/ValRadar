@@ -36,20 +36,22 @@ function ItemDetails({ item }: { item: Item }) {
         <Link to="/objets" className={ui.muted}>
           Tous les objets
         </Link>
-        <h1>{item.name}</h1>
+        <div className={ui.titleRow}>
+          <h1>{item.name}</h1>
+          {item.sellers.length > 1 && (
+            <Link
+              to={`/carte?${new URLSearchParams({ objet: item.id }).toString()}`}
+              className={ui.buttonQuiet}
+            >
+              <PixelIcon name="map" color="#5da84f" />
+              Voir ses shops sur la carte
+            </Link>
+          )}
+        </div>
       </header>
       <EstimatePanel item={item} />
       {isUnavailable && <Notice>Aucune offre en ce moment : tous les shops sont vides.</Notice>}
       <OfferList title="Où l'acheter" offers={item.sellers} quantityLabel="en stock" />
-      {item.sellers.length > 1 && (
-        <Link
-          to={`/carte?${new URLSearchParams({ objet: item.id }).toString()}`}
-          className={ui.buttonQuiet}
-        >
-          <PixelIcon name="map" color="#5da84f" />
-          Voir ces shops sur la carte
-        </Link>
-      )}
       <OfferList title="À l'hôtel des ventes" offers={item.auctions} quantityLabel="dans le lot" />
       <OfferList title="Où le vendre" offers={item.buyers} quantityLabel="encore acceptés" />
       <PriceHistory itemId={item.id} />

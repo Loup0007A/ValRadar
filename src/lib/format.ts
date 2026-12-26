@@ -13,7 +13,9 @@ const shortDate = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'shor
 
 /** 1,5 M$ : pour les axes et les totaux, où le détail gêne la lecture. */
 export const formatCompactMoney = (value: number): string =>
-  value < 10_000 ? formatMoney(value) : `${compact.format(value)}\u00a0$`;
+  value < 10_000
+    ? formatMoney(value < 100 ? value : Math.round(value))
+    : `${compact.format(value)}\u00a0$`;
 export const formatCompact = (value: number): string =>
   value < 100_000 ? formatNumber(value) : compact.format(value);
 export const formatShortDate = (date: number | string): string => shortDate.format(new Date(date));
@@ -35,6 +37,10 @@ export function formatAgo(iso: string, now = Date.now()): string {
   const step = AGO_STEPS.find(({ seconds }) => elapsed >= seconds);
   return step ? relative.format(-Math.floor(elapsed / step.seconds), step.unit) : "à l'instant";
 }
+
+/** « +12 % » ou « −12 % ». */
+export const formatChange = (change: number): string =>
+  `${change > 0 ? '+' : '−'}${formatPercent(Math.abs(change))}`;
 
 /** « 12 % de plus » ou « 12 % de moins » que la référence. */
 export function formatGap(gap: number, more = 'au-dessus', less = 'en dessous'): string {

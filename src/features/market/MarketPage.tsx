@@ -14,6 +14,7 @@ import { listMerchants } from '@/domain/merchants';
 import { findPriceMoves, topSelling, turnover, type PriceMove } from '@/domain/trade';
 import type { Item } from '@/domain/types';
 import {
+  formatChange,
   formatCompactMoney,
   formatMoney,
   formatNumber,
@@ -171,8 +172,7 @@ function PriceMoves({ moves }: { moves: readonly PriceMove[] }) {
             <li key={item.id}>
               <ItemLink item={item} detail={`${formatMoney(price)} aujourd'hui`}>
                 <span className={`${ui.price} ${change > 0 ? ui.bad : ui.good}`}>
-                  {change > 0 ? '+' : '−'}
-                  {formatPercent(Math.abs(change))}
+                  {formatChange(change)}
                 </span>
               </ItemLink>
             </li>

@@ -8,16 +8,24 @@ Site non officiel, sans lien avec Valane, Mojang ou Microsoft.
 
 ## Pages
 
-| Adresse       | Rôle                                                                    |
-| ------------- | ----------------------------------------------------------------------- |
-| `/`           | Recherche immédiate, quoi acheter et quoi mettre en vente               |
-| `/objets`     | Tous les objets, par catégorie et triables                              |
-| `/objets/:id` | Prix conseillé et son évolution, vendeurs, acheteurs, coordonnées       |
-| `/affaires`   | Offres sous le prix, objets bientôt en rupture, reventes rentables      |
-| `/marche`     | Argent échangé, objets qui rapportent, prix qui bougent                 |
-| `/joueurs`    | Rétention des nouveaux, dernière venue, activité quotidienne            |
-| `/duel`       | Comparaison de deux joueurs, partageable par son adresse                |
-| `/liste`      | Liste de courses, budget et shops à visiter (gardée dans le navigateur) |
+| Adresse            | Rôle                                                                        |
+| ------------------ | --------------------------------------------------------------------------- |
+| `/`                | Recherche immédiate, quoi acheter et quoi mettre en vente                   |
+| `/objets`          | Tous les objets, par catégorie et triables                                  |
+| `/objets/:id`      | Prix conseillé, vendeurs, acheteurs, évolution, simulateur de vente, alerte |
+| `/affaires`        | Offres sous le prix, objets bientôt en rupture, reventes rentables          |
+| `/marche`          | Argent échangé, coût de la vie, plus gros commerçants, prix qui bougent     |
+| `/carte`           | Une île par commerçant ; filtres `?categorie=`, `?objet=` et `?joueur=`     |
+| `/joueurs`         | Rétention, activité, temps de jeu, répartition des richesses, guildes       |
+| `/joueurs/:pseudo` | Profil de n'importe quel joueur : stats, palmarès, shops, annonces          |
+| `/guildes/:id`     | Membres, banque et alliés                                                   |
+| `/moi`             | Conseils sur ses propres shops, objets suivis et alertes de prix            |
+| `/duel`            | Comparaison de deux joueurs, partageable par son adresse                    |
+| `/liste`           | Liste de courses, budget et shops à visiter, partageable par lien           |
+| `/jeu`             | « Plus cher ou moins cher ? », avec les vrais prix                          |
+
+La touche `/` ou Ctrl+K ouvre la recherche partout. Pseudo, liste, suivi et record restent dans le
+navigateur.
 
 ## Développement
 
@@ -38,19 +46,24 @@ d'environnement ni clé n'est nécessaire.
 ## Historique et rétention
 
 L'API ne garde ni l'historique des prix ni les statistiques d'activité. La tâche GitHub « Relevé des
-données » (`.github/workflows/collect.yml`) les construit toutes les 6 heures et publie deux fichiers
+données » (`.github/workflows/collect.yml`) les construit toutes les 6 heures et publie trois fichiers
 JSON sur la branche `data`, que le site lit directement. Cette branche ne contient qu'un commit,
 remplacé à chaque fois, et ne déclenche pas de déploiement.
 
 - `market.json` : le prix conseillé de chaque objet, sur 60 jours.
-- `activity.json` : des totaux recalculés une fois par jour. Aucun pseudo n'est enregistré.
+- `activity.json` : des totaux recalculés une fois par jour. Aucun pseudo n'y figure.
+- `boards.json` : les 100 premiers de chaque classement public, pour le palmarès des profils. Remplacé
+  à chaque relevé, sans historique par joueur.
+
+Si GitHub ne répond pas, le site lit la copie livrée avec lui dans `public/archive/`, rafraîchie à
+chaque déploiement par `npm run refresh-archive`.
 
 **Rétention** : un nouveau est « encore là après 7 jours » s'il est revenu 7 jours après son arrivée
 ou plus tard. Seuls comptent les joueurs arrivés depuis au moins 7 jours, au cours des 9 dernières
-semaines. L'API ne listant pas tous les joueurs, le calcul porte sur ceux qu'elle cite dans les
+semaines. Ni l'API ni valane.fr ne listant tous les joueurs, le calcul porte sur ceux cités dans les
 classements, les guildes et les shops : le résultat est donc optimiste.
 
-La collecte envoie environ 650 requêtes par jour, sous la limite de 2 par seconde de l'API. Pour
+La collecte envoie environ 850 requêtes par jour, sous la limite de 2 par seconde de l'API. Pour
 l'arrêter : onglet Actions du dépôt, « Relevé des données », puis « Disable workflow ».
 
 ## Organisation
@@ -65,11 +78,13 @@ src/
   styles/      couleurs et briques visuelles communes
   app/         routes et mise en page
 collector/     relevé des données, lancé par GitHub
-tools/scene/   dessin de la bannière, bloc par bloc (`npm run art`)
+tools/         copie de secours des relevés, et dans scene/ le dessin de la bannière, bloc par bloc (`npm run art`)
 ```
 
 `domain/` ne dépend ni de React ni du réseau : c'est là que se trouvent les règles à modifier et à
 tester en priorité.
+
+Les têtes de joueurs viennent de [mc-heads.net](https://mc-heads.net).
 
 ## Comment un prix est calculé
 

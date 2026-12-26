@@ -78,6 +78,12 @@
     inset -2px -2px 0 var(--action-light);
 }
 
+.buttonQuiet[aria-pressed='true'] {
+  background: var(--slot);
+  box-shadow: var(--bevel-in);
+  color: var(--gold);
+}
+
 .buttonQuiet:active {
   box-shadow: var(--bevel-in);
 }

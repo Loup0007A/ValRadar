@@ -11,7 +11,13 @@ import type { WatchStatus } from '@/domain/watch';
 import { PlayerSearch } from '@/features/profile/PlayerSearch';
 import { useWatchStatuses } from '@/features/watch/useWatchStatuses';
 import { useWatchlist } from '@/features/watch/watchStore';
-import { formatCompactMoney, formatGap, formatMoney, formatNumber } from '@/lib/format';
+import {
+  formatChange,
+  formatCompactMoney,
+  formatGap,
+  formatMoney,
+  formatNumber,
+} from '@/lib/format';
 import { usePageTitle } from '@/lib/usePageTitle';
 import ui from '@/styles/ui.module.css';
 import { setMe, useMe } from './meStore';
@@ -151,7 +157,10 @@ function Watchlist() {
   const statuses = useWatchStatuses();
   return (
     <section className={ui.section}>
-      <h2>Objets suivis</h2>
+      <header>
+        <h2>Objets suivis</h2>
+        <p className={ui.muted}>Prix le plus bas, et son évolution depuis que tu suis l'objet.</p>
+      </header>
       {isEmpty ? (
         <Notice>
           <p>Ouvre un objet et choisis « Suivre cet objet » pour voir ici son prix évoluer.</p>
@@ -192,12 +201,8 @@ function WatchRow({
       }
     >
       <p className={ui.price}>{cheapest === null ? 'En rupture' : formatMoney(cheapest)}</p>
-      {change !== null && (
-        <p className={ui.muted}>
-          {Math.abs(change) < 0.005
-            ? 'inchangé depuis le suivi'
-            : `${formatGap(change, 'de plus', 'de moins')} depuis le suivi`}
-        </p>
+      {change !== null && Math.abs(change) >= 0.005 && (
+        <p className={ui.muted}>{formatChange(change)}</p>
       )}
     </ItemLink>
   );

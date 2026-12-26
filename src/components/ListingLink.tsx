@@ -1,5 +1,5 @@
 import type { Listing } from '@/domain/merchants';
-import { formatGap, formatMoney, formatNumber } from '@/lib/format';
+import { formatChange, formatMoney, formatNumber } from '@/lib/format';
 import ui from '@/styles/ui.module.css';
 import { ItemLink } from './ItemLink';
 
@@ -11,11 +11,7 @@ export function ListingLink({ listing: { item, offer } }: { listing: Listing }) 
   return (
     <ItemLink item={item} detail={describe(offer)}>
       <p className={ui.price}>{formatMoney(offer.unitPrice)}</p>
-      {gap !== null && (
-        <p className={ui.muted}>
-          {Math.abs(gap) < 0.02 ? 'au prix conseillé' : `${formatGap(gap)} du conseillé`}
-        </p>
-      )}
+      {gap !== null && Math.abs(gap) >= 0.02 && <p className={ui.muted}>{formatChange(gap)}</p>}
     </ItemLink>
   );
 }

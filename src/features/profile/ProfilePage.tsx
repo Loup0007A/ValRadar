@@ -6,6 +6,7 @@ import { ListingLink } from '@/components/ListingLink';
 import { MarketView } from '@/components/MarketView';
 import { Notice } from '@/components/Notice';
 import { PixelIcon } from '@/components/pixel/PixelIcon';
+import { PlayerBody } from '@/components/PlayerLink';
 import { StatRow } from '@/components/StatRow';
 import { rankingsOf } from '@/domain/boards';
 import {
@@ -70,13 +71,7 @@ function Identity({ player: { player: name, seen, guild } }: { player: ApiPlayer
   const opponent = me && !isMe ? me : '';
   return (
     <header className={`${ui.panel} ${styles.identity}`}>
-      <img
-        className={styles.body}
-        src={`https://mc-heads.net/body/${encodeURIComponent(name)}/160`}
-        alt={`Skin de ${name}`}
-        width={80}
-        height={192}
-      />
+      <PlayerBody key={name} name={name} />
       <div className={ui.header}>
         <h1>{name}</h1>
         <p className={seen.online ? styles.online : styles.offline}>
@@ -236,7 +231,7 @@ function Trade({ merchant }: { merchant: Merchant | null }) {
             <h2>Shops ouverts</h2>
             <p className={ui.muted}>
               {plural(shops.length, 'shop')}, environ {formatCompactMoney(stockValue)} de stock en
-              vente, HDV compris.
+              vente, HDV compris. Les pourcentages comparent au prix conseillé.
             </p>
           </div>
           {shops.length > 0 && (
@@ -302,7 +297,7 @@ function Listings({ listings }: { listings: readonly Listing[] }) {
       <ul className={ui.tiles}>{listings.slice(0, VISIBLE_SHOPS).map(row)}</ul>
       {hidden.length > 0 && (
         <details>
-          <summary>Voir les {formatNumber(hidden.length)} autres</summary>
+          <summary>Voir {plural(hidden.length, 'autre shop', 'autres shops')}</summary>
           <ul className={ui.tiles}>{hidden.map(row)}</ul>
         </details>
       )}

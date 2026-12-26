@@ -144,6 +144,7 @@ export function drawIsland(island: Island, snow: boolean): Sprite | null {
   const context = canvas.getContext('2d');
   if (!context) return null;
   const image = context.createImageData(width, height);
+  let lowest = 0;
 
   for (const { x, y, z, block } of buildBlocks(island, snow)) {
     const left = width / 2 + (x - y) * HALF_W - HALF_W;
@@ -159,9 +160,12 @@ export function drawIsland(island: Island, snow: boolean): Sprite | null {
           image.data[at + c] = channel * light * grain;
         });
         image.data[at + 3] = 255;
+        lowest = Math.max(lowest, start + py);
       }
     }
   }
+  // Le vide sous l'île éloignerait son nom : on coupe au dernier pixel dessiné.
+  canvas.height = lowest + 1;
   context.putImageData(image, 0, 0);
-  return { url: canvas.toDataURL(), width, height };
+  return { url: canvas.toDataURL(), width, height: canvas.height };
 }

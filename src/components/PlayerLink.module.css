@@ -11,3 +11,14 @@
   background: var(--slot);
   image-rendering: pixelated;
 }
+
+.body {
+  image-rendering: pixelated;
+}
+
+@media (width < 44rem) {
+  .body {
+    width: 60px;
+    height: 144px;
+  }
+}

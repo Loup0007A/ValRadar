@@ -15,6 +15,8 @@ export interface Island {
 
 /** Largeur et hauteur minimales réservées à une île, en fraction de la carte. */
 const SPACING = { x: 0.088, y: 0.082 };
+/** Place prise par une île selon sa taille. */
+const FOOTPRINTS = [0.85, 0.95, 1.1, 1.35];
 const RELAX_STEPS = 260;
 
 /** Place une île par commerçant ouvert, selon les coordonnées réelles de ses shops. */
@@ -26,16 +28,16 @@ export function layoutArchipelago(items: readonly Item[]): Island[] {
     x: 0.5 + (x / reach) * 0.44,
     y: 0.5 + (z / reach) * 0.42,
   }));
-  spreadOut(points);
+  const sizes = merchants.map(({ shops }) => sizeOf(shops.length));
+  spreadOut(points, sizes);
 
   return merchants.map((merchant, index) => {
-    const count = merchant.shops.length;
     const byCategory = Map.groupBy(merchant.shops, ({ item }) => categoryOf(item.material));
     return {
       merchant,
       x: points[index]?.x ?? 0.5,
       y: points[index]?.y ?? 0.5,
-      size: count >= 20 ? 4 : count >= 8 ? 3 : count >= 3 ? 2 : 1,
+      size: sizes[index] ?? 1,
       categories: [...byCategory]
         .sort(([, a], [, b]) => b.length - a.length)
         .map(([category]) => category),
@@ -43,18 +45,22 @@ export function layoutArchipelago(items: readonly Item[]): Island[] {
   });
 }
 
+const sizeOf = (shops: number): number => (shops >= 20 ? 4 : shops >= 8 ? 3 : shops >= 3 ? 2 : 1);
+
 /** Écarte doucement les îles qui se chevauchent, sans hasard : la carte est la même pour tous. */
-function spreadOut(points: { x: number; y: number }[]) {
+function spreadOut(points: { x: number; y: number }[], sizes: readonly number[]) {
+  const footprint = (index: number) => FOOTPRINTS[(sizes[index] ?? 1) - 1] ?? 1;
   for (let step = 0; step < RELAX_STEPS; step++) {
     points.forEach((a, i) => {
       for (const [offset, b] of points.slice(i + 1).entries()) {
         const dx = (b.x - a.x) / SPACING.x;
         const dy = (b.y - a.y) / SPACING.y;
         const distance = Math.hypot(dx, dy);
-        if (distance >= 1) continue;
+        const needed = (footprint(i) + footprint(i + 1 + offset)) / 2;
+        if (distance >= needed) continue;
         // Deux shops exactement au même endroit s'écartent selon leur rang.
         const angle = distance > 0.001 ? Math.atan2(dy, dx) : i + offset;
-        const push = (1 - distance) / 4;
+        const push = (needed - distance) / 4;
         a.x -= Math.cos(angle) * push * SPACING.x;
         a.y -= Math.sin(angle) * push * SPACING.y;
         b.x += Math.cos(angle) * push * SPACING.x;
