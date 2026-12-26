@@ -5,8 +5,10 @@ import { HomePage } from '@/features/home/HomePage';
 import { ItemPage } from '@/features/items/ItemPage';
 import { ItemsPage } from '@/features/items/ItemsPage';
 import { ShoppingListPage } from '@/features/list/ShoppingListPage';
+import { MarketPage } from '@/features/market/MarketPage';
+import { PlayersPage } from '@/features/players/PlayersPage';
 import { ErrorPage, NotFoundPage } from './ErrorPages';
-import { Layout } from './Layout';
+import { Layout, PageLayout } from './Layout';
 
 export const routes: RouteObject[] = [
   {
@@ -14,12 +16,19 @@ export const routes: RouteObject[] = [
     errorElement: <ErrorPage />,
     children: [
       { index: true, element: <HomePage /> },
-      { path: 'objets', element: <ItemsPage /> },
-      { path: 'objets/:itemId', element: <ItemPage /> },
-      { path: 'affaires', element: <DealsPage /> },
-      { path: 'liste', element: <ShoppingListPage /> },
-      { path: 'duel', element: <DuelPage /> },
-      { path: '*', element: <NotFoundPage /> },
+      {
+        element: <PageLayout />,
+        children: [
+          { path: 'objets', element: <ItemsPage /> },
+          { path: 'objets/:itemId', element: <ItemPage /> },
+          { path: 'affaires', element: <DealsPage /> },
+          { path: 'marche', element: <MarketPage /> },
+          { path: 'joueurs', element: <PlayersPage /> },
+          { path: 'duel', element: <DuelPage /> },
+          { path: 'liste', element: <ShoppingListPage /> },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
     ],
   },
 ];

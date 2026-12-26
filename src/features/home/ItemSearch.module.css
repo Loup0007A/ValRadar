@@ -1,0 +1,32 @@
+.search {
+  position: relative;
+}
+
+.box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+
+.box input {
+  min-height: 3.4rem;
+  padding-inline: 1rem;
+  font-size: 1.1rem;
+}
+
+.box button {
+  min-width: 3.4rem;
+}
+
+.results {
+  position: absolute;
+  z-index: 5;
+  inset: calc(100% + 0.4rem) 0 auto;
+  box-shadow:
+    var(--bevel-out),
+    0 12px 30px rgb(0 0 0 / 0.55);
+}
+
+.empty {
+  padding: 0.9rem 1rem;
+}

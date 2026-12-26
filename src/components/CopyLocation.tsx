@@ -1,12 +1,12 @@
-import { Check, Copy, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { Location } from '@/domain/types';
 import ui from '@/styles/ui.module.css';
 import styles from './CopyLocation.module.css';
+import { PixelIcon } from './pixel/PixelIcon';
 
 type State = 'idle' | 'copied' | 'failed';
 
-const ICONS = { idle: Copy, copied: Check, failed: X };
+const ICONS = { idle: 'copy', copied: 'check', failed: 'cross' } as const;
 const MESSAGES: Record<State, string> = {
   idle: '',
   copied: 'Coordonnées copiées',
@@ -16,7 +16,6 @@ const MESSAGES: Record<State, string> = {
 export function CopyLocation({ location }: { location: Location }) {
   const [state, setState] = useState<State>('idle');
   const text = `${location.x} ${location.y} ${location.z}`;
-  const Icon = ICONS[state];
 
   useEffect(() => {
     if (state === 'idle') return;
@@ -47,7 +46,7 @@ export function CopyLocation({ location }: { location: Location }) {
         onClick={() => void copy()}
       >
         {text}
-        <Icon size={15} aria-hidden />
+        <PixelIcon name={ICONS[state]} size={12} color="var(--good)" />
       </button>
       <span className={ui.srOnly} role="status">
         {MESSAGES[state]}

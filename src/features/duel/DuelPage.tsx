@@ -1,21 +1,20 @@
-import { Trophy } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 import { ApiError } from '@/api/client';
 import { usePlayer } from '@/api/queries';
 import type { ApiPlayer } from '@/api/schemas';
 import { Notice } from '@/components/Notice';
+import { PixelIcon } from '@/components/pixel/PixelIcon';
 import { usePageTitle } from '@/lib/usePageTitle';
 import ui from '@/styles/ui.module.css';
 import { comparePlayers } from './comparison';
+import { DuelForm } from './DuelForm';
 import styles from './DuelPage.module.css';
-
-const NAME_PATTERN = '[A-Za-z0-9_]{2,16}';
-const isValidName = (name: string) => new RegExp(`^${NAME_PATTERN}$`).test(name);
+import { isValidName } from './playerName';
 
 /** Les deux pseudos vivent dans l'adresse : partager le lien suffit à partager le duel. */
 export function DuelPage() {
   usePageTitle('Duel');
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const left = params.get('a') ?? '';
   const right = params.get('b') ?? '';
 
@@ -27,52 +26,9 @@ export function DuelPage() {
           Compare deux joueurs de Valane, puis partage l'adresse de la page.
         </p>
       </header>
-      <form
-        key={`${left}|${right}`}
-        className={styles.form}
-        action={(data) => {
-          setParams({ a: readName(data, 'a'), b: readName(data, 'b') });
-        }}
-      >
-        <NameField name="a" label="Premier joueur" defaultValue={left} />
-        <NameField name="b" label="Second joueur" defaultValue={right} />
-        <button type="submit" className={ui.button}>
-          Comparer
-        </button>
-      </form>
+      <DuelForm key={`${left}|${right}`} left={left} right={right} />
       {isValidName(left) && isValidName(right) && <Duel left={left} right={right} />}
     </div>
-  );
-}
-
-function readName(data: FormData, key: string): string {
-  const value = data.get(key);
-  return typeof value === 'string' ? value : '';
-}
-
-interface NameFieldProps {
-  name: string;
-  label: string;
-  defaultValue: string;
-}
-
-function NameField({ name, label, defaultValue }: NameFieldProps) {
-  return (
-    <label className={ui.field}>
-      {label}
-      <input
-        className={ui.input}
-        name={name}
-        defaultValue={defaultValue}
-        pattern={NAME_PATTERN}
-        title="2 à 16 lettres, chiffres ou _"
-        placeholder="Pseudo"
-        autoComplete="off"
-        autoCapitalize="none"
-        spellCheck={false}
-        required
-      />
-    </label>
   );
 }
 
@@ -129,7 +85,11 @@ function Score({ value, isWinner }: { value: string; isWinner: boolean }) {
   return (
     <td className={isWinner ? styles.winner : undefined}>
       {value}
-      {isWinner && <Trophy size={16} aria-label="Meilleur score" />}
+      {isWinner && (
+        <span className={styles.trophy} role="img" aria-label="Meilleur score">
+          <PixelIcon name="cup" color="var(--gold)" />
+        </span>
+      )}
     </td>
   );
 }

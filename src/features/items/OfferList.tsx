@@ -19,9 +19,7 @@ export function OfferList({ title, offers, quantityLabel }: OfferListProps) {
       <ul className={ui.rows}>
         {offers.map((offer) => (
           <li key={offer.id} className={styles.offer}>
-            <strong className={`${styles.price} ${ui.number}`}>
-              {formatMoney(offer.unitPrice)}
-            </strong>
+            <strong className={ui.price}>{formatMoney(offer.unitPrice)}</strong>
             <div>
               <p className={styles.owner}>{offer.owner}</p>
               <p className={ui.muted}>

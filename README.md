@@ -10,12 +10,14 @@ Site non officiel, sans lien avec Valane, Mojang ou Microsoft.
 
 | Adresse       | Rôle                                                                    |
 | ------------- | ----------------------------------------------------------------------- |
-| `/`           | Recherche et meilleures affaires                                        |
-| `/objets`     | Tous les objets en shop ou à l'hôtel des ventes, avec leur prix         |
-| `/objets/:id` | Prix conseillé, vendeurs, acheteurs et coordonnées                      |
-| `/affaires`   | Offres sous le prix conseillé et reventes rentables                     |
-| `/liste`      | Liste de courses, budget et shops à visiter (gardée dans le navigateur) |
+| `/`           | Recherche immédiate, quoi acheter et quoi mettre en vente               |
+| `/objets`     | Tous les objets, par catégorie et triables                              |
+| `/objets/:id` | Prix conseillé et son évolution, vendeurs, acheteurs, coordonnées       |
+| `/affaires`   | Offres sous le prix, objets bientôt en rupture, reventes rentables      |
+| `/marche`     | Argent échangé, objets qui rapportent, prix qui bougent                 |
+| `/joueurs`    | Rétention des nouveaux, dernière venue, activité quotidienne            |
 | `/duel`       | Comparaison de deux joueurs, partageable par son adresse                |
+| `/liste`      | Liste de courses, budget et shops à visiter (gardée dans le navigateur) |
 
 ## Développement
 
@@ -33,17 +35,37 @@ Le site est entièrement statique. Sur Netlify, importer le dépôt suffit : `ne
 commande de build, la redirection des routes et les en-têtes de sécurité. Aucune variable
 d'environnement ni clé n'est nécessaire.
 
+## Historique et rétention
+
+L'API ne garde ni l'historique des prix ni les statistiques d'activité. La tâche GitHub « Relevé des
+données » (`.github/workflows/collect.yml`) les construit toutes les 6 heures et publie deux fichiers
+JSON sur la branche `data`, que le site lit directement. Cette branche ne contient qu'un commit,
+remplacé à chaque fois, et ne déclenche pas de déploiement.
+
+- `market.json` : le prix conseillé de chaque objet, sur 60 jours.
+- `activity.json` : des totaux recalculés une fois par jour. Aucun pseudo n'est enregistré.
+
+**Rétention** : un nouveau est « encore là après 7 jours » s'il est revenu 7 jours après son arrivée
+ou plus tard. Seuls comptent les joueurs arrivés depuis au moins 7 jours, au cours des 9 dernières
+semaines. L'API ne listant pas tous les joueurs, le calcul porte sur ceux qu'elle cite dans les
+classements, les guildes et les shops : le résultat est donc optimiste.
+
+La collecte envoie environ 650 requêtes par jour, sous la limite de 2 par seconde de l'API. Pour
+l'arrêter : onglet Actions du dépôt, « Relevé des données », puis « Disable workflow ».
+
 ## Organisation
 
 ```
 src/
-  api/         appels à api.valane.fr, validation des réponses, cache
-  domain/      calculs purs, sans React : catalogue, prix, affaires, courses
+  api/         API de Valane et relevés archivés : appels, validation, cache
+  domain/      calculs purs, sans React : prix, affaires, rétention, courses
   features/    une page ou un outil par dossier
-  components/  éléments partagés
+  components/  éléments partagés, dont graphiques (charts/) et pixel art (pixel/)
   lib/         formats, saison, titre de page
   styles/      couleurs et briques visuelles communes
   app/         routes et mise en page
+collector/     relevé des données, lancé par GitHub
+tools/scene/   dessin de la bannière, bloc par bloc (`npm run art`)
 ```
 
 `domain/` ne dépend ni de React ni du réseau : c'est là que se trouvent les règles à modifier et à

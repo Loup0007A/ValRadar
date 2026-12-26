@@ -36,3 +36,25 @@ export function findShortages(items: readonly Item[]): Shortage[] {
     .filter(({ daysLeft }) => daysLeft < MAX_DAYS_LEFT)
     .sort((a, b) => turnover(b.item) - turnover(a.item));
 }
+
+export interface PriceMove {
+  item: Traded;
+  /** Prix moyen des dernières 24 h. */
+  price: number;
+  /** Écart avec la moyenne sur 7 jours : 0,1 pour +10 %. */
+  change: number;
+}
+
+const MIN_CHANGE = 0.03;
+
+export function findPriceMoves(items: readonly Item[]): PriceMove[] {
+  return items
+    .filter(isTraded)
+    .flatMap((item) => {
+      const { average, average24h, sales } = item.history;
+      if (average24h === null || average <= 0 || sales < MIN_SALES) return [];
+      return [{ item, price: average24h, change: average24h / average - 1 }];
+    })
+    .filter(({ change }) => Math.abs(change) >= MIN_CHANGE)
+    .sort((a, b) => Math.abs(b.change) - Math.abs(a.change));
+}

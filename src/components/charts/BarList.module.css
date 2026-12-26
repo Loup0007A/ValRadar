@@ -1,0 +1,22 @@
+.list {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.row {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.label {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.bar {
+  display: block;
+  min-width: 3px;
+  height: 0.75rem;
+  background: var(--chart);
+}

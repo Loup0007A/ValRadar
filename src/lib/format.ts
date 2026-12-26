@@ -8,6 +8,13 @@ const time = new Intl.DateTimeFormat(LOCALE, { timeStyle: 'short' });
 export const formatNumber = (value: number): string =>
   number.format(value).replaceAll('\u202f', '\u00a0');
 export const formatMoney = (value: number): string => `${formatNumber(value)}\u00a0$`;
+const compact = new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 1 });
+const shortDate = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' });
+
+/** 1,5 M$ : pour les axes et les totaux, où le détail gêne la lecture. */
+export const formatCompactMoney = (value: number): string =>
+  value < 10_000 ? formatMoney(value) : `${compact.format(value)}\u00a0$`;
+export const formatShortDate = (date: number | string): string => shortDate.format(new Date(date));
 export const formatPercent = (value: number): string => percent.format(value);
 export const formatDate = (iso: string): string => date.format(new Date(iso));
 export const formatTime = (timestamp: number | string): string => time.format(new Date(timestamp));

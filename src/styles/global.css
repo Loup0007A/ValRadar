@@ -1,34 +1,38 @@
-@import '@fontsource-variable/archivo/wdth.css';
-@import '@fontsource-variable/archivo/wdth-italic.css';
+@import '@fontsource-variable/archivo/wght.css';
+@import '@fontsource/jersey-15/latin.css';
+@import '@fontsource/jersey-15/latin-ext.css';
 
 :root {
   color-scheme: dark;
 
-  --ground: #0c1613;
-  --surface: #12211c;
-  --surface-raised: #1a2e27;
-  --line: #2c433a;
-  --text: #f0f5f1;
-  --muted: #a3b8ae;
-  --good: #5fcf8e;
+  --ground: #111c19;
+  --panel: #1c2c27;
+  --panel-light: #30473f;
+  --panel-dark: #0b1311;
+  --slot: #14201c;
+  --line: #2b3f38;
+  --text: #edf4ef;
+  --muted: #a7bbb1;
+  --good: #63d694;
   --bad: #f08a78;
-  --gold: #ecbd5b;
-  --action: #ecbd5b;
-  --on-action: #1d1503;
+  --gold: #f2c65a;
+  --chart: #36a86c;
+  --action: #27774b;
+  --action-light: #4aa873;
+  --action-dark: #154a2d;
 
-  --radius: 3px;
-  --page: 70rem;
+  /* Relief des boutons et des cases, comme dans un inventaire. */
+  --bevel-out: inset 2px 2px 0 var(--panel-light), inset -2px -2px 0 var(--panel-dark);
+  --bevel-in: inset 2px 2px 0 var(--panel-dark), inset -2px -2px 0 var(--panel-light);
+
+  --display: 'Jersey 15', 'Archivo Variable', sans-serif;
+  --page: 72rem;
   --gutter: clamp(1rem, 4vw, 2rem);
+  --hero-art: url('/art/market.png');
 }
 
 :root[data-season='christmas'] {
-  --action: #d3363a;
-  --on-action: #fff;
-}
-
-:root[data-season='halloween'] {
-  --action: #f08a35;
-  --on-action: #1d0f02;
+  --hero-art: url('/art/market-christmas.png');
 }
 
 *,
@@ -42,7 +46,7 @@ body {
   background: var(--ground);
   color: var(--text);
   font:
-    400 1rem/1.55 'Archivo Variable',
+    400 1rem/1.5 'Archivo Variable',
     system-ui,
     sans-serif;
 }
@@ -52,8 +56,7 @@ h2,
 h3,
 p,
 ul,
-dl,
-dd {
+figure {
   margin: 0;
 }
 
@@ -62,43 +65,47 @@ ul {
   list-style: none;
 }
 
-h1 {
-  font-size: clamp(1.9rem, 5vw, 2.75rem);
-  font-style: italic;
-  font-weight: 850;
-  font-stretch: 115%;
-  line-height: 1.08;
-  letter-spacing: -0.015em;
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1;
   text-wrap: balance;
 }
 
+h1 {
+  font-size: clamp(2.6rem, 6vw, 3.6rem);
+}
+
 h2 {
-  font-size: 1.3rem;
-  font-weight: 700;
-  font-stretch: 108%;
-  line-height: 1.25;
+  font-size: 1.95rem;
+}
+
+h3 {
+  font-size: 1.5rem;
 }
 
 a {
   color: inherit;
+  text-underline-offset: 0.2em;
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
   color: inherit;
+  border-radius: 0;
 }
 
-button {
+button,
+summary {
   cursor: pointer;
 }
 
-svg {
-  flex-shrink: 0;
-}
-
 :focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 3px solid var(--gold);
   outline-offset: 2px;
 }
 

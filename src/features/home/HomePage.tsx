@@ -1,84 +1,73 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
-import { BlockArt } from '@/components/BlockArt';
+import type { ReactNode } from 'react';
+import { Link } from 'react-router';
+import { BargainLink, ShortageLink } from '@/features/deals/DealLinks';
 import { MarketView } from '@/components/MarketView';
 import { Notice } from '@/components/Notice';
 import type { Catalog } from '@/domain/catalog';
 import { findBargains } from '@/domain/deals';
-import { BargainRow } from '@/features/deals/DealRows';
-import { SearchField } from '@/features/items/SearchField';
+import { findShortages } from '@/domain/trade';
 import { usePageTitle } from '@/lib/usePageTitle';
 import ui from '@/styles/ui.module.css';
 import styles from './HomePage.module.css';
+import { ItemSearch } from './ItemSearch';
 
-const PREVIEW_COUNT = 4;
+const PREVIEW_COUNT = 5;
 
 export function HomePage() {
   usePageTitle();
   return (
-    <div className={ui.page}>
-      <Hero />
-      <section className={ui.section}>
-        <header className={styles.sectionHeader}>
-          <h2>Bonnes affaires du moment</h2>
-          <Link to="/affaires">Voir toutes les affaires</Link>
-        </header>
-        <MarketView>{(catalog) => <TopBargains catalog={catalog} />}</MarketView>
+    <main>
+      <section className={styles.hero}>
+        <div className={styles.pitch}>
+          <h1>Le juste prix sur Valane</h1>
+          <p>Combien vaut un objet, qui le vend le moins cher et quoi mettre dans ton shop.</p>
+          <ItemSearch />
+        </div>
       </section>
-      <nav className={styles.tools} aria-label="Autres outils">
-        <Link to="/liste" className={`${ui.panel} ${styles.tool}`}>
-          <h2>Préparer mes courses</h2>
-          <p className={ui.muted}>Le budget et les shops à visiter pour toute une liste.</p>
-        </Link>
-        <Link to="/duel" className={`${ui.panel} ${styles.tool}`}>
-          <h2>Comparer deux joueurs</h2>
-          <p className={ui.muted}>Argent, niveau, temps de jeu et guilde côte à côte.</p>
-        </Link>
-      </nav>
+      <div className={styles.content}>
+        <MarketView>{(catalog) => <Highlights catalog={catalog} />}</MarketView>
+      </div>
+    </main>
+  );
+}
+
+function Highlights({ catalog }: { catalog: Catalog }) {
+  const bargains = findBargains(catalog.items).slice(0, PREVIEW_COUNT);
+  const shortages = findShortages(catalog.items).slice(0, PREVIEW_COUNT);
+  return (
+    <div className={ui.columns}>
+      <Highlight title="À acheter maintenant" empty="Aucune offre sous le prix habituel.">
+        {bargains.map((bargain) => (
+          <li key={bargain.offer.id}>
+            <BargainLink bargain={bargain} />
+          </li>
+        ))}
+      </Highlight>
+      <Highlight title="À mettre en vente" empty="Aucun objet demandé ne manque.">
+        {shortages.map((shortage) => (
+          <li key={shortage.item.id}>
+            <ShortageLink shortage={shortage} />
+          </li>
+        ))}
+      </Highlight>
     </div>
   );
 }
 
-function Hero() {
-  const navigate = useNavigate();
-  const [query, setQuery] = useState('');
-  return (
-    <section className={styles.hero}>
-      <div className={styles.pitch}>
-        <h1>Achète moins cher, vends au bon prix.</h1>
-        <p className={ui.lead}>
-          ValRadar lit les shops et l'hôtel des ventes de Valane pour te dire combien vaut un objet
-          et où le trouver.
-        </p>
-        <form
-          role="search"
-          className={styles.search}
-          onSubmit={(event) => {
-            event.preventDefault();
-            void navigate({ pathname: '/objets', search: `?${new URLSearchParams({ q: query })}` });
-          }}
-        >
-          <SearchField value={query} onChange={setQuery} />
-          <button type="submit" className={ui.button}>
-            Chercher
-          </button>
-        </form>
-      </div>
-      <BlockArt className={styles.art} />
-    </section>
-  );
+interface HighlightProps {
+  title: string;
+  empty: string;
+  children: ReactNode[];
 }
 
-function TopBargains({ catalog }: { catalog: Catalog }) {
-  const bargains = findBargains(catalog.items).slice(0, PREVIEW_COUNT);
-  if (bargains.length === 0) {
-    return <Notice>Rien d'intéressant pour l'instant. La page se met à jour toute seule.</Notice>;
-  }
+function Highlight({ title, empty, children }: HighlightProps) {
   return (
-    <ul className={ui.rows}>
-      {bargains.map((bargain) => (
-        <BargainRow key={bargain.offer.id} bargain={bargain} />
-      ))}
-    </ul>
+    <section className={ui.section}>
+      <header className={styles.sectionHeader}>
+        <h2>{title}</h2>
+        <Link to="/affaires">Tout voir</Link>
+      </header>
+      {children.length > 0 ? <ul className={ui.rows}>{children}</ul> : <Notice>{empty}</Notice>}
+    </section>
   );
 }

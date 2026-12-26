@@ -53,6 +53,7 @@ export interface Item {
   buyers: Offer[];
   /** Annonces de l'hôtel des ventes, de la moins chère à la plus chère. */
   auctions: Offer[];
+  /** Shops de ce nom sans stock, ou sans place pour les acheteurs. */
   emptyShops: number;
   identity: Identity;
   history: History | null;

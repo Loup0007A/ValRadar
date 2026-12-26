@@ -4,17 +4,45 @@
 }
 
 .summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1rem 2rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1rem 1.5rem;
+  align-items: center;
 }
 
 .price {
   color: var(--gold);
-  font-size: clamp(2rem, 7vw, 3rem);
-  font-weight: 750;
-  font-stretch: 110%;
-  line-height: 1.1;
+  font: 400 clamp(3rem, 9vw, 4.5rem) / 0.95 var(--display);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1rem 1.5rem;
+  margin: 0;
+  padding-top: 1.25rem;
+  border-top: 2px solid var(--line);
+}
+
+.facts dt {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.facts dd > * {
+  display: block;
+}
+
+@media (width < 44rem) {
+  .summary {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .summary > :nth-child(3) {
+    grid-column: 1 / -1;
+  }
 }

@@ -1,20 +1,22 @@
+import type { ReactNode } from 'react';
 import { MarketView } from '@/components/MarketView';
 import { Notice } from '@/components/Notice';
 import type { Catalog } from '@/domain/catalog';
 import { findBargains, findResales } from '@/domain/deals';
+import { findShortages } from '@/domain/trade';
 import { usePageTitle } from '@/lib/usePageTitle';
 import ui from '@/styles/ui.module.css';
-import { BargainRow, ResaleRow } from './DealRows';
+import { BargainLink, ResaleLink, ShortageLink } from './DealLinks';
 
 export function DealsPage() {
   usePageTitle('Affaires');
   return (
     <div className={ui.page}>
       <header className={ui.header}>
-        <h1>Les affaires du moment</h1>
+        <h1>Affaires</h1>
         <p className={ui.lead}>
-          Vérifie toujours l'objet en jeu avant de payer : un shop a pu changer depuis la dernière
-          lecture.
+          Ouvre un objet pour voir où aller. Vérifie-le en jeu avant de payer : un shop a pu changer
+          depuis la dernière lecture.
         </p>
       </header>
       <MarketView>{(catalog) => <Deals catalog={catalog} />}</MarketView>
@@ -22,44 +24,63 @@ export function DealsPage() {
   );
 }
 
-function Deals({ catalog }: { catalog: Catalog }) {
-  const bargains = findBargains(catalog.items);
-  const resales = findResales(catalog.items);
+function Deals({ catalog: { items } }: { catalog: Catalog }) {
   return (
     <>
-      <section className={ui.section}>
-        <header>
-          <h2>Sous le prix conseillé</h2>
-          <p className={ui.muted}>Offres au moins 20 % moins chères que le prix habituel.</p>
-        </header>
-        {bargains.length > 0 ? (
-          <ul className={ui.rows}>
-            {bargains.map((bargain) => (
-              <BargainRow key={bargain.offer.id} bargain={bargain} />
-            ))}
-          </ul>
-        ) : (
-          <Notice>Rien d'intéressant pour l'instant. La page se met à jour toute seule.</Notice>
-        )}
-      </section>
-      <section className={ui.section}>
-        <header>
-          <h2>À revendre</h2>
-          <p className={ui.muted}>
-            Objets qu'un shop vend moins cher qu'un autre ne les achète. L'acheteur doit avoir assez
-            d'argent, ce que l'API ne dit pas.
-          </p>
-        </header>
-        {resales.length > 0 ? (
-          <ul className={ui.rows}>
-            {resales.map((resale) => (
-              <ResaleRow key={resale.item.id} resale={resale} />
-            ))}
-          </ul>
-        ) : (
-          <Notice>Aucune revente rentable en ce moment. Ces occasions sont rares.</Notice>
-        )}
-      </section>
+      <div className={ui.columns}>
+        <DealSection
+          title="À acheter"
+          description="Offres au moins 20 % sous le prix conseillé."
+          empty="Rien d'intéressant pour l'instant. La page se met à jour toute seule."
+        >
+          {findBargains(items).map((bargain) => (
+            <li key={bargain.offer.id}>
+              <BargainLink bargain={bargain} />
+            </li>
+          ))}
+        </DealSection>
+        <DealSection
+          title="À mettre en vente"
+          description="Objets demandés dont les shops seront vides sous 7 jours."
+          empty="Aucun objet demandé ne manque en ce moment."
+        >
+          {findShortages(items).map((shortage) => (
+            <li key={shortage.item.id}>
+              <ShortageLink shortage={shortage} />
+            </li>
+          ))}
+        </DealSection>
+      </div>
+      <DealSection
+        title="À revendre"
+        description="Un shop vend moins cher qu'un autre n'achète. Vérifie que l'acheteur a assez d'argent."
+        empty="Aucune revente rentable en ce moment. Ces occasions sont rares."
+      >
+        {findResales(items).map((resale) => (
+          <li key={resale.item.id}>
+            <ResaleLink resale={resale} />
+          </li>
+        ))}
+      </DealSection>
     </>
+  );
+}
+
+interface DealSectionProps {
+  title: string;
+  description: string;
+  empty: string;
+  children: ReactNode[];
+}
+
+function DealSection({ title, description, empty, children }: DealSectionProps) {
+  return (
+    <section className={ui.section}>
+      <header>
+        <h2>{title}</h2>
+        <p className={ui.muted}>{description}</p>
+      </header>
+      {children.length > 0 ? <ul className={ui.rows}>{children}</ul> : <Notice>{empty}</Notice>}
+    </section>
   );
 }

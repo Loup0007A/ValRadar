@@ -8,6 +8,7 @@ import { usePageTitle } from '@/lib/usePageTitle';
 import ui from '@/styles/ui.module.css';
 import { EstimatePanel } from './EstimatePanel';
 import { OfferList } from './OfferList';
+import { PriceHistory } from './PriceHistory';
 
 export function ItemPage() {
   const { itemId = '' } = useParams();
@@ -29,6 +30,9 @@ function ItemDetails({ item }: { item: Item }) {
   return (
     <div className={ui.page}>
       <header className={ui.header}>
+        <Link to="/objets" className={ui.muted}>
+          Tous les objets
+        </Link>
         <h1>{item.name}</h1>
       </header>
       <EstimatePanel item={item} />
@@ -36,6 +40,7 @@ function ItemDetails({ item }: { item: Item }) {
       <OfferList title="Où l'acheter" offers={item.sellers} quantityLabel="en stock" />
       <OfferList title="À l'hôtel des ventes" offers={item.auctions} quantityLabel="dans le lot" />
       <OfferList title="Où le vendre" offers={item.buyers} quantityLabel="encore acceptés" />
+      <PriceHistory itemId={item.id} />
       {!isUnavailable && item.emptyShops > 0 && (
         <p className={ui.muted}>
           {plural(item.emptyShops, 'shop vide ou plein', 'shops vides ou pleins')} non affiché

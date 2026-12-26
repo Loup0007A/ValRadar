@@ -1,32 +1,50 @@
 .hero {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 2rem;
   align-items: center;
+  min-height: min(34rem, 72vh);
+  background: #0f2836 var(--hero-art) 45% 50% / auto 100% no-repeat;
+  image-rendering: pixelated;
 }
 
-.hero h1 {
-  font-size: clamp(2.3rem, 6.5vw, 4rem);
+/* La scène s'éteint vers la gauche, sous le texte, et vers le bas de page. */
+.hero::before {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(transparent 72%, var(--ground)),
+    linear-gradient(90deg, rgb(10 24 30 / 0.82) 15%, transparent 62%);
+  content: '';
 }
 
 .pitch {
+  position: relative;
   display: grid;
-  gap: 1.25rem;
-}
-
-.search {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.6rem;
-}
-
-.search button {
-  min-height: 3.25rem;
-}
-
-.art {
+  gap: 1rem;
   width: 100%;
-  height: auto;
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 3rem var(--gutter) 4rem;
+}
+
+.pitch > * {
+  max-width: 33rem;
+}
+
+.pitch h1 {
+  font-size: clamp(3.2rem, 8vw, 5.2rem);
+  line-height: 0.88;
+}
+
+.pitch p {
+  color: #d3e2da;
+  font-size: 1.1rem;
+}
+
+.content {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 1.5rem var(--gutter) 4.5rem;
 }
 
 .sectionHeader {
@@ -37,31 +55,25 @@
   gap: 0.25rem 1.5rem;
 }
 
-.tools {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-}
-
-.tool {
-  display: grid;
-  gap: 0.3rem;
-  text-decoration: none;
-}
-
-.tool:hover {
-  background: var(--surface-raised);
+@media (width >= 90rem) {
+  .hero {
+    background-size: cover;
+  }
 }
 
 @media (width < 48rem) {
-  .hero,
-  .tools {
-    grid-template-columns: 1fr;
+  .hero {
+    align-items: end;
+    min-height: 34rem;
+    background-position: 78% 0;
+    background-size: auto 20rem;
   }
 
-  .art {
-    order: -1;
-    max-width: 15rem;
-    margin: 0 auto;
+  .hero::before {
+    background: linear-gradient(transparent 7rem, var(--ground) 19rem);
+  }
+
+  .pitch {
+    padding-block: 13rem 2rem;
   }
 }

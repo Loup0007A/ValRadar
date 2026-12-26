@@ -1,8 +1,8 @@
-import { Trash2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { CopyLocation } from '@/components/CopyLocation';
 import { MarketView } from '@/components/MarketView';
 import { Notice } from '@/components/Notice';
+import { PixelIcon } from '@/components/pixel/PixelIcon';
 import { planShopping, type ListEntry, type ShoppingPlan } from '@/domain/shoppingPlan';
 import { formatMoney, formatNumber } from '@/lib/format';
 import { usePageTitle } from '@/lib/usePageTitle';
@@ -65,7 +65,7 @@ function Entries({ entries }: { entries: readonly ListEntry[] }) {
                 shoppingList.remove(itemId);
               }}
             >
-              <Trash2 size={18} aria-hidden />
+              <PixelIcon name="trash" />
             </button>
           </li>
         ))}

@@ -1,6 +1,6 @@
-import { Info, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import styles from './Notice.module.css';
+import { PixelIcon } from './pixel/PixelIcon';
 
 interface NoticeProps {
   tone?: 'info' | 'warning';
@@ -9,10 +9,13 @@ interface NoticeProps {
 }
 
 export function Notice({ tone = 'info', role, children }: NoticeProps) {
-  const Icon = tone === 'warning' ? TriangleAlert : Info;
   return (
-    <div className={`${styles.notice} ${tone === 'warning' ? styles.warning : ''}`} role={role}>
-      <Icon size={20} aria-hidden />
+    <div className={styles.notice} role={role}>
+      {tone === 'warning' ? (
+        <PixelIcon name="warning" color="var(--gold)" />
+      ) : (
+        <PixelIcon name="sign" />
+      )}
       <div className={styles.body}>{children}</div>
     </div>
   );

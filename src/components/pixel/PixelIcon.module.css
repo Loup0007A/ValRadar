@@ -1,0 +1,19 @@
+.icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.slot {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  background: var(--slot);
+  box-shadow: var(--bevel-in);
+}
+
+.large {
+  width: 5.5rem;
+  height: 5.5rem;
+}

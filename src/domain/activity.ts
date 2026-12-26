@@ -55,7 +55,7 @@ function retainedAfter(visits: readonly Visit[], day: number, now: number) {
 
 function countLastSeen(visits: readonly Visit[], now: number): ActivityArchive['lastSeen'] {
   const steps = [
-    { label: "Aujourd'hui", days: 1 },
+    { label: 'Moins de 24 h', days: 1 },
     { label: '2 à 7 jours', days: 7 },
     { label: '8 à 30 jours', days: 30 },
     { label: 'Plus de 30 jours', days: Infinity },

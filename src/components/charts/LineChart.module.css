@@ -1,0 +1,64 @@
+.figure {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.plot {
+  position: relative;
+}
+
+.plot svg {
+  display: block;
+  width: 100%;
+  touch-action: pan-y;
+}
+
+.grid {
+  stroke: var(--line);
+}
+
+.axisText {
+  fill: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.line {
+  fill: none;
+  stroke: var(--chart);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.area {
+  fill: var(--chart);
+  opacity: 0.12;
+}
+
+.dot {
+  fill: var(--chart);
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+
+.crosshair {
+  stroke: var(--muted);
+}
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  padding: 0.4rem 0.7rem;
+  background: var(--panel-dark);
+  box-shadow: 0 0 0 2px var(--panel-light);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.tooltip strong {
+  display: block;
+  font-size: 1rem;
+}

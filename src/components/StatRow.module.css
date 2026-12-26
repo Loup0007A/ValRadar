@@ -1,0 +1,20 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1.25rem 2rem;
+  margin: 0;
+}
+
+.stats dt {
+  font-weight: 650;
+}
+
+.stats dd {
+  margin: 0;
+}
+
+.value {
+  display: block;
+  color: var(--gold);
+  font: 400 3.2rem/1 var(--display);
+}

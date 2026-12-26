@@ -1,0 +1,29 @@
+.scroll {
+  position: relative;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  min-width: 34rem;
+  border-spacing: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  padding: 0.3rem 0.6rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+  text-align: left;
+}
+
+.table td {
+  width: 14%;
+  padding: 0.55rem 0.6rem;
+  background: var(--slot);
+}
+
+.table td.share {
+  background: color-mix(in oklab, var(--chart) calc(var(--share) * 0.62%), var(--slot));
+}
