@@ -12,6 +12,8 @@ export interface Viewport {
 interface MiniMapProps {
   islands: readonly Island[];
   found: readonly Island[] | null;
+  /** Îles à relier, dans l'ordre de visite. */
+  route: readonly Island[];
   viewport: Viewport;
   onTravel: (x: number, y: number) => void;
 }
@@ -19,7 +21,7 @@ interface MiniMapProps {
 const VIEW = { width: 144, height: 99 };
 
 /** Vue d'ensemble : cliquer ou glisser dessus déplace la grande carte. */
-export function MiniMap({ islands, found, viewport, onTravel }: MiniMapProps) {
+export function MiniMap({ islands, found, route, viewport, onTravel }: MiniMapProps) {
   // Toute la carte est déjà visible : la vignette ne ferait que la cacher.
   if (viewport.width >= 0.99 && viewport.height >= 0.99) return null;
 
@@ -41,6 +43,10 @@ export function MiniMap({ islands, found, viewport, onTravel }: MiniMapProps) {
         if (event.buttons > 0) travel(event);
       }}
     >
+      <polyline
+        className={styles.route}
+        points={route.map(({ x, y }) => `${x * VIEW.width},${y * VIEW.height}`).join(' ')}
+      />
       {islands.map((island) => {
         const side = island.size + 1;
         const isFaded = found !== null && !found.includes(island);

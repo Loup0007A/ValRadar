@@ -49,10 +49,10 @@ export function World({ islands, found, selected, badges, route, onSelect }: Wor
     centerOn(focusX, focusY, prefersReducedMotion() ? 'auto' : 'smooth');
   }, [focusX, focusY, zoom]);
 
-  const stops = route.flatMap((name) => {
-    const island = islands.find(({ merchant }) => merchant.name === name);
-    return island ? [`${island.x * width} ${island.y * height}`] : [];
-  });
+  const stops = route.flatMap(
+    (name) => islands.find(({ merchant }) => merchant.name === name) ?? [],
+  );
+  const path = `M${stops.map(({ x, y }) => `${x * width} ${y * height}`).join('L')}`;
 
   return (
     <div className={styles.map}>
@@ -68,9 +68,7 @@ export function World({ islands, found, selected, badges, route, onSelect }: Wor
             <Boat size={12 * zoom} />
             <Boat size={12 * zoom} />
           </div>
-          {stops.length > 1 && (
-            <Route path={`M${stops.join('L')}`} stops={stops.length} zoom={zoom} />
-          )}
+          {stops.length > 1 && <Route path={path} stops={stops.length} zoom={zoom} />}
           <ul>
             {islands.map((island) => {
               const { merchant, x, y } = island;
@@ -131,6 +129,7 @@ export function World({ islands, found, selected, badges, route, onSelect }: Wor
       <MiniMap
         islands={islands}
         found={found}
+        route={stops}
         viewport={viewport}
         onTravel={(x, y) => {
           centerOn(x, y, 'auto');
