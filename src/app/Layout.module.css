@@ -139,6 +139,13 @@
   padding: 1.5rem var(--gutter);
 }
 
+/* Entre téléphone et grand écran, les mots suffisent : sans icônes, tout tient sur une ligne. */
+@media (48rem <= width < 70rem) {
+  .link svg {
+    display: none;
+  }
+}
+
 /* Sur téléphone, la navigation passe en bas, à portée de pouce. */
 @media (width < 48rem) {
   .nav {

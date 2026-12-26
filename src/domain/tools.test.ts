@@ -65,6 +65,15 @@ it('estime un revenu qui baisse avec la concurrence et le prix', () => {
   expect(recommendStock(items, 1)[0]).toMatchObject({ item: { name: 'Sable' }, price: 3.92 });
 });
 
+it('préfère passer après un shop bradé si ça rapporte plus', () => {
+  const { items: quartz } = buildCatalog(
+    [shop({ price: 100 }), shop({ price: 250 }), shop({ price: 250 })],
+    [shopPrice('cactus:a', [100, 250], { median7d: 250, sales7d: 9, volume7d: 1000 })],
+    [],
+  );
+  expect(recommendStock(quartz, 1)[0]).toMatchObject({ price: 245, income: 122_500 });
+});
+
 it("note les points forts d'après les places", () => {
   const boards = {
     slimeeco_balance_value: [

@@ -27,15 +27,15 @@ export interface Recommendation {
   income: number;
 }
 
-/** Objets et prix qui rapporteraient le plus, prix testés autour du prix conseillé. */
+/** Objets qui rapporteraient le plus, chacun au meilleur prix trouvé. */
 export function recommendStock(items: readonly Item[], count: number): Recommendation[] {
   return items
     .flatMap((item): Recommendation[] => {
       if (!item.history || item.history.sales < 3) return [];
-      const cheapest = item.sellers[0]?.unitPrice;
+      // Se placer juste sous chaque concurrent : passer après un shop bradé vaut parfois mieux.
       const candidates = [
         item.history.median,
-        ...(cheapest === undefined ? [] : [roundDown(cheapest * 0.98)]),
+        ...item.sellers.map(({ unitPrice }) => roundDown(unitPrice * 0.98)),
       ];
       const [best] = candidates
         .map((price) => ({ item, price, income: forecastSlot(item, price).income }))
