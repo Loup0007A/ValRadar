@@ -11,8 +11,17 @@ export interface Merchant {
   shops: Listing[];
   idle: Listing[];
   auctions: Listing[];
-  /** Valeur du stock en vente, au prix conseillé quand il existe. */
+  /** Valeur du stock en vente, pour les objets dont le prix est connu. */
   stockValue: number;
+}
+
+/**
+ * Un bâton affiché à un million ne fait pas un millionnaire : sans vente réelle ni offres cohérentes,
+ * l'objet ne compte pas.
+ */
+function valueOf({ estimate }: Item, { quantity, unitPrice }: Offer): number {
+  if (!estimate || (estimate.confidence === 'low' && estimate.basis !== 'history')) return 0;
+  return quantity * Math.min(unitPrice, estimate.price);
 }
 
 export function listMerchants(items: readonly Item[]): Merchant[] {
@@ -28,9 +37,7 @@ export function listMerchants(items: readonly Item[]): Merchant[] {
 
   for (const item of items) {
     for (const offer of [...item.sellers, ...item.auctions]) {
-      // Un prix affiché fantaisiste ne doit pas gonfler la valeur du stock.
-      merchantOf(offer).stockValue +=
-        offer.quantity * Math.min(offer.unitPrice, item.estimate?.price ?? Infinity);
+      merchantOf(offer).stockValue += valueOf(item, offer);
     }
     for (const offer of [...item.sellers, ...item.buyers]) {
       merchantOf(offer).shops.push({ item, offer });

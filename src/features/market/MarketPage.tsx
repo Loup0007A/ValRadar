@@ -98,7 +98,9 @@ function Overview({ catalog: { items } }: { catalog: Catalog }) {
       <section className={ui.section}>
         <header>
           <h2>Plus gros commerçants</h2>
-          <p className={ui.muted}>Valeur du stock en vente, au prix conseillé quand il existe.</p>
+          <p className={ui.muted}>
+            Valeur du stock en vente, pour les objets dont le prix est connu.
+          </p>
         </header>
         <div className={ui.panel}>
           <BarList

@@ -67,3 +67,12 @@ it("garde l'ordre des îles d'ouest en est", () => {
   const westToEast = layoutArchipelago(scattered).sort((a, b) => a.x - b.x);
   expect(westToEast.map(({ merchant: { name } }) => name)).toEqual(['Ouest', 'Presque est', 'Est']);
 });
+
+it('ne compte pas un stock dont le prix ne repose sur rien', () => {
+  const { items: joke } = buildCatalog(
+    [shop({ name: 'Bâton', material: 'STICK', price: 1_000_000, remainingStock: 1728 })],
+    [],
+    [],
+  );
+  expect(findMerchant(joke, 'Alice')?.stockValue).toBe(0);
+});

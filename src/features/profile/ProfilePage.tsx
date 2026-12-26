@@ -230,8 +230,8 @@ function Trade({ merchant }: { merchant: Merchant | null }) {
           <div>
             <h2>Shops ouverts</h2>
             <p className={ui.muted}>
-              {plural(shops.length, 'shop')}, environ {formatCompactMoney(stockValue)} de stock en
-              vente, HDV compris. Les pourcentages comparent au prix conseillé.
+              {plural(shops.length, 'shop')}, environ {formatCompactMoney(stockValue)} de stock au
+              prix connu, HDV compris. Les pourcentages comparent au prix conseillé.
             </p>
           </div>
           {shops.length > 0 && (

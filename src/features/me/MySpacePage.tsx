@@ -86,7 +86,7 @@ function MyShops({ catalog, name }: { catalog: Catalog; name: string }) {
           {
             label: 'Stock en vente',
             value: formatCompactMoney(merchant.stockValue),
-            detail: 'shops et hôtel des ventes',
+            detail: 'objets au prix connu',
           },
           {
             label: 'À corriger',
