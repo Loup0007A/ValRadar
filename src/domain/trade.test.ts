@@ -27,3 +27,12 @@ it('repère les objets demandés dont les shops se vident, ruptures comprises', 
     ['Cactus', 0],
   ]);
 });
+
+it('ne prend pas les rachats par un shop pour une demande', () => {
+  const bought = buildCatalog(
+    [shop({ type: 'buy', price: 7500 })],
+    [shopPrice('cactus:a', [7500], { median7d: 7500, sales7d: 9, volume7d: 392 })],
+    [],
+  );
+  expect(findShortages(bought.items)).toEqual([]);
+});
