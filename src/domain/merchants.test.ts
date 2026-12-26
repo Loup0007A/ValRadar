@@ -53,3 +53,17 @@ it('dessine une île par commerçant, sans superposition', () => {
   expect(islands).toHaveLength(3);
   expect(new Set(islands.map(({ x, y }) => `${x.toFixed(2)},${y.toFixed(2)}`)).size).toBe(3);
 });
+
+it("garde l'ordre des îles d'ouest en est", () => {
+  const { items: scattered } = buildCatalog(
+    [
+      shop({ ownerName: 'Est', x: 110_000 }),
+      shop({ ownerName: 'Ouest', x: -110_000 }),
+      shop({ ownerName: 'Presque est', x: 100_000 }),
+    ],
+    [],
+    [],
+  );
+  const westToEast = layoutArchipelago(scattered).sort((a, b) => a.x - b.x);
+  expect(westToEast.map(({ merchant: { name } }) => name)).toEqual(['Ouest', 'Presque est', 'Est']);
+});

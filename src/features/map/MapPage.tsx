@@ -24,8 +24,8 @@ export function MapPage() {
       <header className={ui.header}>
         <h1>Carte des shops</h1>
         <p className={ui.lead}>
-          Une île par commerçant, placée d'après les coordonnées de ses shops. Plus elle est grande,
-          plus il a de shops ouverts. Clique dessus pour voir ce qu'il vend.
+          Une île par commerçant, dans l'ordre de leurs coordonnées en jeu mais rapprochées. Plus
+          elle est grande, plus il a de shops ouverts. Clique dessus pour voir ce qu'il vend.
         </p>
       </header>
       <MarketView>{(catalog) => <Archipelago catalog={catalog} />}</MarketView>

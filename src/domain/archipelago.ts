@@ -19,14 +19,15 @@ const SPACING = { x: 0.088, y: 0.082 };
 const FOOTPRINTS = [0.85, 0.95, 1.1, 1.35];
 const RELAX_STEPS = 260;
 
-/** Place une île par commerçant ouvert, selon les coordonnées réelles de ses shops. */
+/** Place une île par commerçant ouvert, d'après les coordonnées de ses shops. */
 export function layoutArchipelago(items: readonly Item[]): Island[] {
   const merchants = listMerchants(items).filter(({ shops }) => shops.length > 0);
   const places = merchants.map(({ shops }) => shops[0]?.offer.location ?? { x: 0, z: 0 });
-  const reach = Math.max(1, ...places.flatMap(({ x, z }) => [Math.abs(x), Math.abs(z)]));
-  const points = places.map(({ x, z }) => ({
-    x: 0.5 + (x / reach) * 0.44,
-    y: 0.5 + (z / reach) * 0.42,
+  const xs = spreadAlongAxis(places.map(({ x }) => x));
+  const ys = spreadAlongAxis(places.map(({ z }) => z));
+  const points = places.map((_, index) => ({
+    x: 0.06 + (xs[index] ?? 0.5) * 0.88,
+    y: 0.08 + (ys[index] ?? 0.5) * 0.84,
   }));
   const sizes = merchants.map(({ shops }) => sizeOf(shops.length));
   spreadOut(points, sizes);
@@ -42,6 +43,23 @@ export function layoutArchipelago(items: readonly Item[]): Island[] {
         .sort(([, a], [, b]) => b.length - a.length)
         .map(([category]) => category),
     };
+  });
+}
+
+/** Part du rang dans la position ; le reste vient de la vraie coordonnée. */
+const RANK_WEIGHT = 0.75;
+
+/**
+ * Ramène des coordonnées entre 0 et 1. Les îles de Valane se serrent au bord du monde : leur rang
+ * remplit le vide du centre sans changer qui est à l'ouest ou au nord de qui.
+ */
+function spreadAlongAxis(values: readonly number[]): number[] {
+  const sorted = values.toSorted((a, b) => a - b);
+  const [min, max] = [sorted[0] ?? 0, sorted.at(-1) ?? 0];
+  return values.map((value) => {
+    const rank = values.length > 1 ? sorted.indexOf(value) / (values.length - 1) : 0.5;
+    const place = max > min ? (value - min) / (max - min) : 0.5;
+    return rank * RANK_WEIGHT + place * (1 - RANK_WEIGHT);
   });
 }
 
