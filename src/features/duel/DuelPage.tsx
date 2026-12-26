@@ -1,10 +1,12 @@
 import { useSearchParams } from 'react-router';
 import { ApiError } from '@/api/client';
-import { usePlayer } from '@/api/queries';
+import { useBoardsArchive, usePlayer } from '@/api/queries';
 import type { ApiPlayer } from '@/api/schemas';
+import { ShapeChart } from '@/components/charts/ShapeChart';
 import { Notice } from '@/components/Notice';
 import { PlayerLink } from '@/components/PlayerLink';
 import { PixelIcon } from '@/components/pixel/PixelIcon';
+import { describeShape } from '@/domain/playerShape';
 import { usePageTitle } from '@/lib/usePageTitle';
 import ui from '@/styles/ui.module.css';
 import { comparePlayers } from './comparison';
@@ -38,7 +40,12 @@ function Duel({ left, right }: { left: string; right: string }) {
   const rightQuery = usePlayer(right);
 
   if (leftQuery.data && rightQuery.data) {
-    return <DuelTable left={leftQuery.data} right={rightQuery.data} />;
+    return (
+      <>
+        <DuelTable left={leftQuery.data} right={rightQuery.data} />
+        <DuelShape names={[leftQuery.data.player, rightQuery.data.player]} />
+      </>
+    );
   }
   if (leftQuery.error || rightQuery.error) {
     return (
@@ -49,6 +56,20 @@ function Duel({ left, right }: { left: string; right: string }) {
     );
   }
   return <Notice role="status">Lecture des deux profils…</Notice>;
+}
+
+function DuelShape({ names }: { names: string[] }) {
+  const { data } = useBoardsArchive();
+  if (!data) return null;
+  const shapes = names.map((name) => ({ name, facets: describeShape(data, name) }));
+  return (
+    <section className={ui.section}>
+      <h2>Points forts</h2>
+      <div className={ui.panel}>
+        <ShapeChart shapes={shapes} />
+      </div>
+    </section>
+  );
 }
 
 function describeError(name: string, error: Error): string {

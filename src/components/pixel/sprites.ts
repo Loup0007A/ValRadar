@@ -380,6 +380,71 @@ export const SPRITES = {
 .bccbbbbccb.
 .bbbbbbbbbb.
 ............`,
+  radar: `
+............
+...cccccc...
+..caaaaabc..
+.caacccbbac.
+.caccccbcac.
+.cacccbccac.
+.caccbcccac.
+.cacccccwac.
+.caaccccaac.
+..caaaaaac..
+...cccccc...
+............`,
+  chest: `
+............
+............
+.ssssssssss.
+.stttttttts.
+.ssssssssss.
+.ttttwwtttt.
+.ssssxxssss.
+.ssssssssss.
+.stttttttts.
+.ssssssssss.
+............
+............`,
+  wall: `
+............
+.aaaaaa.bbb.
+.aaaaaa.bbb.
+.aaaaaa.bbb.
+.aaaaaa.....
+.aaaaaa.ccc.
+.aaaaaa.ccc.
+........ccc.
+.ccc.aaaccc.
+.ccc.aaa....
+.ccc.aaa.bb.
+............`,
+  undo: `
+............
+...a........
+..aa........
+.aaaaaaa....
+..aa....aa..
+...a.....a..
+.........a..
+.........a..
+........aa..
+...aaaaaa...
+............
+............`,
+  turn: `
+............
+...aaaaa....
+..a.....a...
+.a.......a..
+.a.......a..
+.a.....a.a.a
+.a......aaa.
+.a.......a..
+..a.........
+...aaaaa....
+............
+............`,
 } as const;
 
 export type SpriteName = keyof typeof SPRITES;

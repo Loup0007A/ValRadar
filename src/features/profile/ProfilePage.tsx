@@ -8,6 +8,8 @@ import { Notice } from '@/components/Notice';
 import { PixelIcon } from '@/components/pixel/PixelIcon';
 import { PlayerBody } from '@/components/PlayerLink';
 import { StatRow } from '@/components/StatRow';
+import { ShapeChart } from '@/components/charts/ShapeChart';
+import { describeShape } from '@/domain/playerShape';
 import { rankingsOf } from '@/domain/boards';
 import {
   findMerchant,
@@ -192,6 +194,11 @@ function Rankings({ name }: { name: string }) {
           Ses places dans les 100 premiers du serveur, relevées {formatAgo(data.updatedAt)}.
         </p>
       </header>
+      {rankings.length > 0 && (
+        <div className={ui.panel}>
+          <ShapeChart shapes={[{ name, facets: describeShape(data, name) }]} />
+        </div>
+      )}
       {rankings.length > 0 ? (
         <ul className={styles.rankings}>
           {rankings.map(({ board, label, rank, score, toNext }) => (

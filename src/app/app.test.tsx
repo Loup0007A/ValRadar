@@ -165,13 +165,66 @@ it('trouve un joueur avec la recherche ouverte au clavier', async () => {
   expect(await screen.findByRole('heading', { level: 1, name: 'Bob' })).toBeVisible();
 });
 
-it('place chaque commerçant sur la carte', async () => {
-  open('/carte?objet=cactus--cactus');
-  expect(await screen.findByRole('link', { name: /Alice/ })).toHaveAttribute(
+it("ouvre la fiche d'une île depuis la carte", async () => {
+  const user = open('/carte?objet=cactus--cactus');
+  expect(await screen.findByText(/2\sîles : Cactus/)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: /Alice/ }));
+  const card = screen.getByRole('complementary', { name: 'Île de Alice' });
+  expect(within(card).getByRole('link', { name: 'Voir le profil' })).toHaveAttribute(
     'href',
     '/joueurs/Alice',
   );
-  expect(screen.getByText(/2\sîles : Cactus/)).toBeVisible();
+});
+
+it('montre les îles où faire une affaire', async () => {
+  const user = open('/carte');
+  await user.click(await screen.findByRole('button', { name: 'Bonnes affaires' }));
+  expect(screen.getByRole('button', { name: /−50\s%.*Alice/ })).toBeVisible();
+});
+
+it('fait cocher les étapes de la tournée', async () => {
+  shoppingList.add('cactus--cactus', 'Cactus', 120);
+  const user = open('/carte?vue=tournee');
+  expect(await screen.findByText(/Reste à payer : 700/)).toBeVisible();
+  await user.click(screen.getByRole('checkbox', { name: /Alice/ }));
+  expect(screen.getByText(/Reste à payer : 200/)).toBeVisible();
+  await user.click(screen.getByRole('checkbox', { name: /Bob/ }));
+  expect(screen.getByText('Tournée terminée !')).toBeVisible();
+});
+
+it('filtre le radar et détaille un écho', async () => {
+  const user = open('/radar');
+  await user.click(await screen.findByRole('button', { name: /^Cactus, stock pour/ }));
+  expect(screen.getByRole('heading', { name: 'Écho choisi' })).toBeVisible();
+  await user.selectOptions(screen.getByLabelText('Catégorie'), 'Bois');
+  expect(screen.getByText(/Aucun écho/)).toBeVisible();
+});
+
+it('remplit le shop virtuel et suit le prix choisi', async () => {
+  const user = open('/shop');
+  await user.click(await screen.findByRole('button', { name: 'Remplir avec le plus rentable' }));
+  expect(screen.getByRole('button', { name: /Case 1 : Cactus/ })).toBeVisible();
+  const price = screen.getByLabelText("Ton prix à l'unité");
+  await user.clear(price);
+  await user.type(price, '50');
+  expect(screen.getByText(/^0\sventes? estimées?$/)).toBeVisible();
+});
+
+it('construit une île au clavier, puis annule', async () => {
+  const user = open('/atelier');
+  await user.click(await screen.findByRole('button', { name: 'Premier bloc' }));
+  expect(screen.getByText(/^1\sbloc$/)).toBeVisible();
+  screen.getByRole('img', { name: /Ton île/ }).focus();
+  await user.keyboard('{ArrowRight}{Enter}');
+  expect(screen.getByText(/^2\sblocs$/)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Annuler' }));
+  expect(screen.getByText(/^1\sbloc$/)).toBeVisible();
+});
+
+it('ne remplace pas son île par celle du lien sans le demander', async () => {
+  const user = open('/atelier?ile=A2');
+  await user.click(await screen.findByRole('button', { name: 'Revenir à mon île' }));
+  expect(screen.queryByText(/^2\sblocs$/)).not.toBeInTheDocument();
 });
 
 it("n'importe une liste partagée qu'avec l'accord du visiteur", async () => {

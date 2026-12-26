@@ -1,0 +1,17 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+}
+
+.tool {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  height: 100%;
+  text-decoration: none;
+}
+
+.tool:hover {
+  filter: brightness(1.15);
+}

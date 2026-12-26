@@ -73,10 +73,15 @@ function colorOf(material: string): string {
   return COLOR_RULES.find(([pattern]) => pattern.test(material))?.[1] ?? fallback;
 }
 
+/** Le dessin seul, sans sa case. */
+export function ItemSprite({ material, size }: { material: string; size: number }) {
+  return <PixelIcon name={spriteOf(material)} color={colorOf(material)} size={size} />;
+}
+
 export function ItemIcon({ material, large = false }: { material: string; large?: boolean }) {
   return (
     <span className={`${styles.slot} ${large ? styles.large : ''}`}>
-      <PixelIcon name={spriteOf(material)} color={colorOf(material)} size={large ? 72 : 36} />
+      <ItemSprite material={material} size={large ? 72 : 36} />
     </span>
   );
 }

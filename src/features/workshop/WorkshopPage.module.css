@@ -1,0 +1,47 @@
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  gap: 1rem;
+  align-items: start;
+}
+
+.viewer {
+  max-width: 44rem;
+}
+
+.tools {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+  gap: 0.3rem;
+}
+
+.block {
+  display: grid;
+  place-items: center;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: var(--slot);
+  box-shadow: var(--bevel-in);
+}
+
+.block span {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.block[aria-pressed='true'] {
+  outline: 3px solid var(--gold);
+  outline-offset: -1px;
+}
+
+@media (width < 60rem) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

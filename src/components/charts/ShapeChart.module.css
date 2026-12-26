@@ -1,0 +1,50 @@
+.figure {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.figure svg {
+  width: 100%;
+  max-height: 24rem;
+}
+
+.grid {
+  fill: none;
+  stroke: var(--line);
+}
+
+.label {
+  fill: var(--text);
+  font-size: 9.5px;
+}
+
+.shape {
+  fill: currentcolor;
+  fill-opacity: 0.2;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.point {
+  fill: currentcolor;
+  stroke: var(--panel);
+  stroke-width: 1.5;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.25rem;
+}
+
+.legend li {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.legend span {
+  width: 0.9rem;
+  height: 0.9rem;
+}

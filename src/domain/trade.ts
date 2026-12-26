@@ -14,6 +14,16 @@ export function topSelling(items: readonly Item[], count: number): Traded[] {
     .slice(0, count);
 }
 
+/**
+ * Jours avant que les shops soient vides, au rythme de la semaine. Null sans demande mesurable :
+ * trop peu de ventes, ou un shop acheteur dont les rachats se mélangent aux ventes dans l'API.
+ */
+export function stockDays({ history, buyers, sellers }: Item): number | null {
+  if (!history || history.sales < MIN_SALES || buyers.length > 0) return null;
+  const stock = sellers.reduce((sum, { quantity }) => sum + quantity, 0);
+  return stock / (history.volume / 7);
+}
+
 export interface Shortage {
   item: Traded;
   /** Jours avant rupture au rythme de la semaine ; 0 si tous les shops sont vides. */
@@ -26,18 +36,13 @@ const MAX_DAYS_LEFT = 7;
 
 /** Objets qui se vendent mais dont les shops seront vides sous une semaine : bons à mettre en vente. */
 export function findShortages(items: readonly Item[]): Shortage[] {
-  return (
-    items
-      .filter(isTraded)
-      // L'API mélange ventes et rachats : avec un shop acheteur, le volume peut n'être que des rachats.
-      .filter(({ history, buyers }) => history.sales >= MIN_SALES && buyers.length === 0)
-      .map((item) => {
-        const stock = item.sellers.reduce((sum, { quantity }) => sum + quantity, 0);
-        return { item, daysLeft: stock / (item.history.volume / 7) };
-      })
-      .filter(({ daysLeft }) => daysLeft < MAX_DAYS_LEFT)
-      .sort((a, b) => turnover(b.item) - turnover(a.item))
-  );
+  return items
+    .filter(isTraded)
+    .flatMap((item) => {
+      const daysLeft = stockDays(item);
+      return daysLeft !== null && daysLeft < MAX_DAYS_LEFT ? [{ item, daysLeft }] : [];
+    })
+    .sort((a, b) => turnover(b.item) - turnover(a.item));
 }
 
 export interface PriceMove {

@@ -1,0 +1,168 @@
+.map {
+  position: relative;
+  align-self: start;
+  min-width: 0;
+}
+
+.frame {
+  height: min(44rem, 74dvh);
+  overflow: auto;
+  background: #0f2f38;
+  box-shadow: var(--bevel-in);
+  cursor: grab;
+}
+
+.frame:active {
+  cursor: grabbing;
+}
+
+/* Petites vagues en pixels, répétées sur toute la mer. */
+.sea {
+  position: relative;
+  overflow: hidden;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120' shape-rendering='crispEdges'%3E%3Cpath fill='%23194752' d='M12 20h20v4H12zM32 16h12v4H32zM96 52h24v4H96zM84 56h12v4H84zM40 92h16v4H40zM56 88h20v4H56zM132 104h16v4h-16z'/%3E%3C/svg%3E");
+  animation: swell 9s steps(9) infinite alternate;
+}
+
+@keyframes swell {
+  to {
+    background-position: 36px 0;
+  }
+}
+
+.traffic svg {
+  position: absolute;
+  top: var(--lane);
+  left: 0;
+  animation: sail var(--trip) linear var(--start) infinite;
+}
+
+.traffic svg:nth-child(1) {
+  --lane: 22%;
+  --trip: 95s;
+  --start: -20s;
+}
+
+.traffic svg:nth-child(2) {
+  --lane: 57%;
+  --trip: 130s;
+  --start: -75s;
+}
+
+.traffic svg:nth-child(3) {
+  --lane: 84%;
+  --trip: 110s;
+  --start: -50s;
+}
+
+@keyframes sail {
+  from {
+    left: -4%;
+  }
+
+  to {
+    left: 102%;
+  }
+}
+
+.route {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.route > path {
+  fill: none;
+  stroke: var(--gold);
+  stroke-dasharray: 10 8;
+  stroke-width: 4;
+}
+
+.island {
+  position: absolute;
+  translate: -50% -50%;
+}
+
+.island button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  user-select: none;
+}
+
+.island img {
+  image-rendering: pixelated;
+  transition: translate 0.15s steps(3);
+}
+
+.island button:hover img,
+.island button[aria-pressed='true'] img {
+  translate: 0 -6px;
+  filter: brightness(1.2);
+}
+
+.name {
+  margin-top: 0.15rem;
+  padding: 0.05rem 0.45rem;
+  background: rgb(8 18 20 / 0.82);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.island button[aria-pressed='true'] .name {
+  background: var(--gold);
+  color: #1d1503;
+}
+
+.detail {
+  display: none;
+  padding: 0.15rem 0.45rem;
+  background: rgb(8 18 20 / 0.92);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.island:hover,
+.island:focus-within {
+  z-index: 2;
+}
+
+.island button:hover .detail,
+.island button:focus-visible .detail {
+  display: block;
+}
+
+.badge {
+  position: absolute;
+  z-index: 1;
+  top: -0.4rem;
+  padding: 0.05rem 0.5rem;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px #1d1503;
+  color: #1d1503;
+  font: 400 1.3rem/1.15 var(--display);
+  white-space: nowrap;
+}
+
+.dimmed {
+  opacity: 0.22;
+}
+
+.zoom {
+  position: absolute;
+  top: 0.8rem;
+  right: 1.4rem;
+  display: flex;
+  gap: 0.3rem;
+}
+
+.zoom button {
+  min-width: 2.75rem;
+  padding-inline: 0.5rem;
+}

@@ -1,0 +1,12 @@
+.stage {
+  display: block;
+  width: 100%;
+  background: linear-gradient(#0d2130, #17434a);
+  box-shadow: var(--bevel-in);
+  image-rendering: pixelated;
+}
+
+.editable {
+  cursor: crosshair;
+  touch-action: manipulation;
+}

@@ -1,4 +1,5 @@
 import type { RouteObject } from 'react-router';
+import { ChestPage } from '@/features/chest/ChestPage';
 import { DealsPage } from '@/features/deals/DealsPage';
 import { DuelPage } from '@/features/duel/DuelPage';
 import { GamePage } from '@/features/game/GamePage';
@@ -12,6 +13,9 @@ import { MarketPage } from '@/features/market/MarketPage';
 import { MySpacePage } from '@/features/me/MySpacePage';
 import { PlayersPage } from '@/features/players/PlayersPage';
 import { ProfilePage } from '@/features/profile/ProfilePage';
+import { RadarPage } from '@/features/radar/RadarPage';
+import { ToolsPage } from '@/features/tools/ToolsPage';
+import { WorkshopPage } from '@/features/workshop/WorkshopPage';
 import { ErrorPage, NotFoundPage } from './ErrorPages';
 import { Layout, PageLayout } from './Layout';
 
@@ -33,6 +37,10 @@ export const routes: RouteObject[] = [
           { path: 'guildes/:guildId', element: <GuildPage /> },
           { path: 'carte', element: <MapPage /> },
           { path: 'moi', element: <MySpacePage /> },
+          { path: 'outils', element: <ToolsPage /> },
+          { path: 'radar', element: <RadarPage /> },
+          { path: 'shop', element: <ChestPage /> },
+          { path: 'atelier', element: <WorkshopPage /> },
           { path: 'jeu', element: <GamePage /> },
           { path: 'duel', element: <DuelPage /> },
           { path: 'liste', element: <ShoppingListPage /> },

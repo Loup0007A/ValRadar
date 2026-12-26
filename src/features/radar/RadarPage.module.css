@@ -1,0 +1,115 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 23rem;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.screen {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #0b2219;
+  box-shadow:
+    inset 0 0 0 4px var(--panel-light),
+    inset 0 0 0 8px var(--panel-dark);
+}
+
+.rings {
+  position: absolute;
+  inset: 8px;
+}
+
+.rings path,
+.rings circle {
+  fill: none;
+  stroke: #27553f;
+  stroke-width: 0.6;
+}
+
+.rings text {
+  fill: #86b89c;
+  font-size: 6.5px;
+  text-anchor: middle;
+}
+
+.sweep {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: conic-gradient(transparent 78%, rgb(99 214 148 / 0.42));
+  animation: sweep linear infinite;
+}
+
+@keyframes sweep {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.blip {
+  position: absolute;
+  translate: -50% -50%;
+  animation: echo linear infinite;
+}
+
+.blip:hover,
+.blip:focus-within {
+  z-index: 1;
+}
+
+.blip button {
+  display: grid;
+  place-items: center;
+  min-width: 1.75rem;
+  min-height: 1.75rem;
+  padding: 2px;
+  border: 0;
+  background: none;
+}
+
+.blip button:hover {
+  scale: 1.35;
+}
+
+.blip button[aria-pressed='true'] {
+  background: var(--gold);
+}
+
+/* Vif au passage du faisceau, puis il s'estompe sans jamais disparaître. */
+@keyframes echo {
+  0% {
+    filter: brightness(1.9);
+  }
+
+  35%,
+  100% {
+    filter: brightness(0.85);
+  }
+}
+
+.slider {
+  width: 100%;
+  height: 2rem;
+  accent-color: var(--chart);
+}
+
+.reset {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sweep {
+    display: none;
+  }
+}
+
+@media (width < 60rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

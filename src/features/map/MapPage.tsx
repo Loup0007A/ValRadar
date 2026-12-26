@@ -1,21 +1,31 @@
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { MarketView } from '@/components/MarketView';
 import { Notice } from '@/components/Notice';
-import { profilePath } from '@/components/PlayerLink';
 import { layoutArchipelago, type Island } from '@/domain/archipelago';
-import type { Catalog } from '@/domain/catalog';
+import { searchItems, type Catalog } from '@/domain/catalog';
 import { CATEGORIES, categoryOf } from '@/domain/category';
-import { formatCompactMoney, plural } from '@/lib/format';
-import { getSeason } from '@/lib/season';
+import { findBargains } from '@/domain/deals';
+import { orderStops } from '@/domain/route';
+import { planShopping, type Stop } from '@/domain/shoppingPlan';
+import { useShoppingList } from '@/features/list/shoppingListStore';
+import { formatPercent, plural } from '@/lib/format';
 import { usePageTitle } from '@/lib/usePageTitle';
 import ui from '@/styles/ui.module.css';
-import { CATEGORY_COLORS, drawIsland } from './islandSprite';
+import { IslandCard } from './IslandCard';
+import { CATEGORY_COLORS } from './islandSprite';
 import styles from './MapPage.module.css';
+import { TourPanel } from './TourPanel';
+import { World } from './World';
 
-const WORLD = { width: 900, height: 620 };
-/** Des agrandissements entiers gardent des pixels nets. */
-const ZOOMS = [1, 2, 3];
+const VIEWS = {
+  tout: 'Tous les shops',
+  affaires: 'Bonnes affaires',
+  rachats: 'Qui achète ?',
+  tournee: 'Ma tournée',
+} as const;
+type View = keyof typeof VIEWS;
+const isView = (value: string | null): value is View => value !== null && value in VIEWS;
 
 export function MapPage() {
   usePageTitle('Carte');
@@ -25,76 +35,155 @@ export function MapPage() {
         <h1>Carte des shops</h1>
         <p className={ui.lead}>
           Une île par commerçant, dans l'ordre de leurs coordonnées en jeu mais rapprochées. Plus
-          elle est grande, plus il a de shops ouverts. Clique dessus pour voir ce qu'il vend.
+          elle est grande, plus il a de shops ouverts.
         </p>
       </header>
-      <MarketView>{(catalog) => <Archipelago catalog={catalog} />}</MarketView>
+      <MarketView>{(catalog) => <Explorer catalog={catalog} />}</MarketView>
     </div>
   );
 }
 
-function Archipelago({ catalog }: { catalog: Catalog }) {
+/** Vue, filtres et île ouverte vivent dans l'adresse, pour les liens depuis les autres pages. */
+function Explorer({ catalog }: { catalog: Catalog }) {
   const [params, setParams] = useSearchParams();
-  const [zoom, setZoom] = useState(() => (window.innerWidth < 700 ? 1 : 2));
+  const [query, setQuery] = useState('');
+  const viewParam = params.get('vue');
+  const view = isView(viewParam) ? viewParam : 'tout';
   const category = params.get('categorie') ?? '';
   const item = catalog.byId.get(params.get('objet') ?? '');
-  const player = params.get('joueur')?.toLowerCase();
-  const isFiltered = category !== '' || item !== undefined || player !== undefined;
+
+  const setParam = (changes: Record<string, string>) => {
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        for (const [key, value] of Object.entries(changes)) {
+          if (value) next.set(key, value);
+          else next.delete(key);
+        }
+        return next;
+      },
+      { replace: true, preventScrollReset: true },
+    );
+  };
+  const select = (name: string) => {
+    setParam({ joueur: name });
+  };
 
   const islands = useMemo(() => layoutArchipelago(catalog.items), [catalog]);
-  const isFound = ({ merchant }: Island) =>
-    player
-      ? merchant.name.toLowerCase() === player
-      : merchant.shops.some(({ item: sold }) =>
-          item ? sold === item : categoryOf(sold.material) === category,
-        );
-  const found = isFiltered ? islands.filter(isFound) : [];
+  const entries = useShoppingList();
+  const tour = useMemo(() => orderStops(planShopping(entries, catalog).stops), [entries, catalog]);
+  const badges = useMemo(
+    () => badgesFor(view, catalog, islands, tour),
+    [view, catalog, islands, tour],
+  );
+
+  const player = params.get('joueur')?.toLowerCase();
+  const selected = islands.find(({ merchant }) => merchant.name.toLowerCase() === player) ?? null;
+  const matches = query.trim() ? new Set(searchItems(catalog.items, query)) : null;
+  const filters: ((island: Island) => boolean)[] = [
+    ...(badges ? [({ merchant }: Island) => badges.has(merchant.name)] : []),
+    ...(category ? [({ categories }: Island) => categories.some((name) => name === category)] : []),
+    ...(item ? [sells((sold) => sold === item)] : []),
+    ...(matches
+      ? [
+          (island: Island) =>
+            island.merchant.name.toLowerCase().includes(query.trim().toLowerCase()) ||
+            sells((sold) => matches.has(sold))(island),
+        ]
+      : []),
+  ];
+  const found =
+    filters.length > 0 ? islands.filter((island) => filters.every((test) => test(island))) : null;
+  const side = selected ? (
+    <IslandCard
+      key={selected.merchant.name}
+      merchant={selected.merchant}
+      isFeatured={(listing) =>
+        listing.item === item ||
+        matches?.has(listing.item) === true ||
+        (category !== '' && categoryOf(listing.item.material) === category)
+      }
+      onClose={() => {
+        select('');
+      }}
+    />
+  ) : view === 'tournee' ? (
+    <TourPanel stops={tour} onSelect={select} />
+  ) : null;
 
   return (
     <section className={ui.section} aria-label="Carte">
-      <div className={styles.toolbar}>
-        <label className={ui.field}>
-          Montrer les shops de
-          <select
-            className={ui.input}
-            value={category}
-            onChange={(event) => {
-              setParams(event.target.value ? { categorie: event.target.value } : {});
+      <div className={ui.actions} role="group" aria-label="Vue">
+        {Object.entries(VIEWS).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            className={ui.buttonQuiet}
+            aria-pressed={view === key}
+            onClick={() => {
+              setParam({ vue: key === 'tout' ? '' : key, joueur: '' });
             }}
           >
-            <option value="">Toutes les catégories</option>
-            {CATEGORIES.map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </select>
-        </label>
-        <div className={ui.actions} role="group" aria-label="Zoom">
-          {ZOOMS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              className={ui.buttonQuiet}
-              aria-pressed={zoom === value}
-              onClick={() => {
-                setZoom(value);
-              }}
-            >
-              ×{value}
-            </button>
-          ))}
-        </div>
+            {label}
+          </button>
+        ))}
       </div>
-      {isFiltered && (
+      <div className={styles.filters}>
+        <input
+          type="search"
+          className={ui.input}
+          aria-label="Chercher un objet ou un commerçant sur la carte"
+          placeholder="Objet ou commerçant"
+          autoComplete="off"
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+          }}
+        />
+        <select
+          className={ui.input}
+          aria-label="Catégorie"
+          value={category}
+          onChange={(event) => {
+            setParam({ categorie: event.target.value });
+          }}
+        >
+          <option value="">Toutes les catégories</option>
+          {CATEGORIES.map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
+      </div>
+      {found && (
         <Notice role="status">
           <p>
             {found.length > 0
-              ? `${plural(found.length, 'île')} : ${item?.name ?? (category || found[0]?.merchant.name)}`
-              : 'Aucun shop ouvert ne correspond.'}{' '}
-            <Link to="/carte">Tout montrer</Link>
+              ? `${plural(found.length, 'île')}${item ? ` : ${item.name}` : ''}`
+              : emptyMessage(view)}{' '}
+            <button
+              type="button"
+              className={styles.reset}
+              onClick={() => {
+                setQuery('');
+                setParams({}, { replace: true, preventScrollReset: true });
+              }}
+            >
+              Tout montrer
+            </button>
           </p>
         </Notice>
       )}
-      <World islands={islands} zoom={zoom} found={isFiltered ? found : null} />
+      <div className={side ? styles.split : undefined}>
+        <World
+          islands={islands}
+          found={found}
+          selected={selected}
+          badges={badges}
+          route={view === 'tournee' ? tour.map(({ owner }) => owner) : []}
+          onSelect={select}
+        />
+        {side}
+      </div>
       <ul className={`${styles.legend} ${ui.muted}`} aria-label="Couleur des étals">
         {CATEGORIES.map((name) => (
           <li key={name}>
@@ -110,102 +199,43 @@ function Archipelago({ catalog }: { catalog: Catalog }) {
   );
 }
 
-interface WorldProps {
-  islands: readonly Island[];
-  zoom: number;
-  /** Îles mises en avant ; null sans filtre. */
-  found: readonly Island[] | null;
+const sells =
+  (test: (item: Catalog['items'][number]) => boolean) =>
+  ({ merchant }: Island): boolean =>
+    merchant.shops.some(({ item, offer }) => offer.side === 'sell' && test(item));
+
+/** Étiquette de chaque île concernée par la vue ; null quand la vue montre tout. */
+function badgesFor(
+  view: View,
+  { items }: Catalog,
+  islands: readonly Island[],
+  tour: readonly Stop[],
+): ReadonlyMap<string, string> | null {
+  switch (view) {
+    case 'tout':
+      return null;
+    case 'affaires': {
+      const badges = new Map<string, string>();
+      // Les affaires arrivent de la meilleure à la moins bonne : on garde la première par vendeur.
+      for (const { offer, discount } of findBargains(items)) {
+        if (offer.source === 'shop' && !badges.has(offer.owner)) {
+          badges.set(offer.owner, `−${formatPercent(discount)}`);
+        }
+      }
+      return badges;
+    }
+    case 'rachats':
+      return new Map(
+        islands.flatMap(({ merchant }) => {
+          const count = merchant.shops.filter(({ offer }) => offer.side === 'buy').length;
+          return count > 0 ? [[merchant.name, plural(count, 'rachat')]] : [];
+        }),
+      );
+    case 'tournee':
+      return new Map(tour.map(({ owner }, index) => [owner, String(index + 1)]));
+  }
 }
 
-function World({ islands, zoom, found }: WorldProps) {
-  const frame = useRef<HTMLDivElement>(null);
-  const focus = found?.[0];
-  const [focusX, focusY] = [focus?.x ?? 0.5, focus?.y ?? 0.5];
-  const sprites = useMemo(() => {
-    const snow = getSeason(new Date()) === 'christmas';
-    return new Map(islands.map((island) => [island, drawIsland(island, snow)]));
-  }, [islands]);
-
-  useEffect(() => {
-    const element = frame.current;
-    element?.scrollTo(
-      focusX * WORLD.width * zoom - element.clientWidth / 2,
-      focusY * WORLD.height * zoom - element.clientHeight / 2,
-    );
-  }, [focusX, focusY, zoom]);
-
-  return (
-    <div className={styles.frame} ref={frame} onPointerDown={dragToScroll}>
-      <ul
-        className={styles.world}
-        style={{ width: WORLD.width * zoom, height: WORLD.height * zoom }}
-      >
-        {islands.map((island) => {
-          const { merchant, x, y } = island;
-          const sprite = sprites.get(island);
-          const highlight = found && (found.includes(island) ? styles.found : styles.dimmed);
-          return (
-            <li
-              key={merchant.name}
-              className={`${styles.island} ${highlight ?? ''}`}
-              style={{ left: `${x * 100}%`, top: `${y * 100}%` }}
-            >
-              <Link to={profilePath(merchant.name)} className={styles.link} draggable={false}>
-                {sprite && (
-                  <img
-                    src={sprite.url}
-                    alt=""
-                    width={sprite.width * zoom}
-                    height={sprite.height * zoom}
-                    draggable={false}
-                  />
-                )}
-                <span className={styles.name}>{merchant.name}</span>
-                <span className={styles.detail}>
-                  {plural(merchant.shops.length, 'shop')}, {formatCompactMoney(merchant.stockValue)}{' '}
-                  de stock
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
-const DRAG_THRESHOLD = 5;
-
-/** Déplace la carte à la souris ; au doigt, le défilement du navigateur suffit. */
-function dragToScroll(event: PointerEvent<HTMLDivElement>) {
-  if (event.pointerType !== 'mouse' || event.button !== 0) return;
-  const frame = event.currentTarget;
-  const start = {
-    x: event.clientX,
-    y: event.clientY,
-    left: frame.scrollLeft,
-    top: frame.scrollTop,
-  };
-  let isDragging = false;
-
-  const move = ({ clientX, clientY }: globalThis.PointerEvent) => {
-    const [dx, dy] = [clientX - start.x, clientY - start.y];
-    isDragging ||= Math.hypot(dx, dy) > DRAG_THRESHOLD;
-    if (isDragging) frame.scrollTo(start.left - dx, start.top - dy);
-  };
-  const stop = () => {
-    window.removeEventListener('pointermove', move);
-    if (!isDragging) return;
-    // Relâcher après un glissement ne doit pas ouvrir l'île sous le curseur.
-    const cancel = (click: MouseEvent) => {
-      click.preventDefault();
-      click.stopPropagation();
-    };
-    window.addEventListener('click', cancel, { capture: true, once: true });
-    setTimeout(() => {
-      window.removeEventListener('click', cancel, { capture: true });
-    });
-  };
-  window.addEventListener('pointermove', move);
-  window.addEventListener('pointerup', stop, { once: true });
+function emptyMessage(view: View): string {
+  return view === 'tournee' ? 'Ta liste de courses est vide.' : 'Aucune île ne correspond.';
 }

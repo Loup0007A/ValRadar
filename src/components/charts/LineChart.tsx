@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useWidth } from '@/lib/useWidth';
 import ui from '@/styles/ui.module.css';
 import { DataTable } from './DataTable';
 import styles from './LineChart.module.css';
@@ -159,20 +160,4 @@ function visibleLabels(points: readonly ChartPoint[], toX: (x: number) => number
     if (!next || toX(next.x) - toX(point.x) >= LABEL_GAP) kept.push(point);
   }
   return kept;
-}
-
-function useWidth() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(640);
-  useEffect(() => {
-    if (!ref.current) return;
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) setWidth(entry.contentRect.width);
-    });
-    observer.observe(ref.current);
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
-  return [ref, width] as const;
 }

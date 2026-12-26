@@ -1,86 +1,20 @@
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  align-items: end;
-  justify-content: space-between;
-}
-
-.frame {
-  height: min(44rem, 74dvh);
-  overflow: auto;
-  background-color: #0f2f38;
-  /* Petites vagues en pixels, répétées sur toute la mer. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='120' shape-rendering='crispEdges'%3E%3Cpath fill='%23194752' d='M12 20h20v4H12zM32 16h12v4H32zM96 52h24v4H96zM84 56h12v4H84zM40 92h16v4H40zM56 88h20v4H56zM132 104h16v4h-16z'/%3E%3C/svg%3E");
-  background-attachment: local;
-  box-shadow: var(--bevel-in);
-  cursor: grab;
-}
-
-.frame:active {
-  cursor: grabbing;
-}
-
-.world {
-  position: relative;
-}
-
-.island {
-  position: absolute;
-  translate: -50% -50%;
-}
-
-.link {
+.filters {
   display: grid;
-  justify-items: center;
-  color: var(--text);
-  text-align: center;
-  text-decoration: none;
-  user-select: none;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  gap: 0.6rem;
 }
 
-.link img {
-  image-rendering: pixelated;
+.reset {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
 }
 
-.link:hover {
-  filter: brightness(1.2);
-}
-
-.name {
-  margin-top: 0.15rem;
-  padding: 0.05rem 0.45rem;
-  background: rgb(8 18 20 / 0.82);
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.detail {
-  display: none;
-  padding: 0.15rem 0.45rem;
-  background: rgb(8 18 20 / 0.92);
-  font-size: 0.8rem;
-  white-space: nowrap;
-}
-
-.island:hover,
-.island:focus-within {
-  z-index: 2;
-}
-
-.link:hover .detail,
-.link:focus-visible .detail {
-  display: block;
-}
-
-.dimmed {
-  opacity: 0.22;
-}
-
-.found .name {
-  background: var(--gold);
-  color: #1d1503;
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  gap: 1rem;
 }
 
 .legend {
@@ -98,4 +32,16 @@
 .swatch {
   width: 0.8rem;
   height: 0.8rem;
+}
+
+@media (width < 60rem) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width < 36rem) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

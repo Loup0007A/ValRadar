@@ -16,6 +16,7 @@ const LINKS = [
   { to: '/marche', label: 'Marché', icon: 'chart', color: '#63d694' },
   { to: '/carte', label: 'Carte', icon: 'map', color: '#5da84f' },
   { to: '/joueurs', label: 'Joueurs', icon: 'people', color: '#6fb4e8' },
+  { to: '/outils', label: 'Outils', icon: 'tool', color: '#5fd3d6' },
 ] as const;
 
 export function Layout() {

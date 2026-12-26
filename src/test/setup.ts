@@ -16,3 +16,16 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
+
+window.matchMedia = (media: string) =>
+  ({ matches: true, media, addEventListener: vi.fn(), removeEventListener: vi.fn() }) as never;
+window.ImageData = class {
+  readonly data: Uint8ClampedArray;
+  readonly width: number;
+  readonly height: number;
+  constructor(width: number, height: number) {
+    this.width = width;
+    this.height = height;
+    this.data = new Uint8ClampedArray(width * height * 4);
+  }
+} as never;

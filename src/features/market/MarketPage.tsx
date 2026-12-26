@@ -24,6 +24,7 @@ import {
 } from '@/lib/format';
 import { usePageTitle } from '@/lib/usePageTitle';
 import ui from '@/styles/ui.module.css';
+import { MarketWall } from './MarketWall';
 
 const TOP_COUNT = 8;
 
@@ -68,6 +69,7 @@ function Overview({ catalog: { items } }: { catalog: Catalog }) {
           },
         ]}
       />
+      <MarketWall items={items} />
       <div className={ui.columns}>
         <section className={ui.section}>
           <header>

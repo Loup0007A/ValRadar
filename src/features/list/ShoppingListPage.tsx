@@ -76,6 +76,9 @@ function Entries({ entries }: { entries: readonly ListEntry[] }) {
         ))}
       </ul>
       <div className={ui.actions}>
+        <Link to="/carte?vue=tournee" className={ui.button}>
+          Tracer ma tournée sur la carte
+        </Link>
         <CopyButton
           text={`${window.location.origin}/liste?partage=${encodeURIComponent(encodeList(entries))}`}
           className={ui.buttonQuiet}

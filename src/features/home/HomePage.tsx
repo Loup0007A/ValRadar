@@ -2,8 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { BargainLink, ShortageLink } from '@/features/deals/DealLinks';
 import { SearchBox } from '@/features/search/SearchBox';
-import { PixelIcon } from '@/components/pixel/PixelIcon';
-import type { SpriteName } from '@/components/pixel/sprites';
+import { ToolGrid } from '@/features/tools/ToolGrid';
 import { MarketView } from '@/components/MarketView';
 import { Notice } from '@/components/Notice';
 import type { Catalog } from '@/domain/catalog';
@@ -28,49 +27,12 @@ export function HomePage() {
       </section>
       <div className={styles.content}>
         <MarketView>{(catalog) => <Highlights catalog={catalog} />}</MarketView>
-        <Tools />
+        <section className={`${ui.section} ${styles.tools}`}>
+          <h2>Explorer et prévoir</h2>
+          <ToolGrid />
+        </section>
       </div>
     </main>
-  );
-}
-
-const TOOLS: { to: string; icon: SpriteName; color: string; title: string; text: string }[] = [
-  {
-    to: '/moi',
-    icon: 'face',
-    color: '#d9a27a',
-    title: 'Mes shops',
-    text: 'Quoi remplir, quel prix changer et qui te fait concurrence.',
-  },
-  {
-    to: '/carte',
-    icon: 'map',
-    color: '#5da84f',
-    title: 'La carte des shops',
-    text: 'Tous les commerçants de Valane sur un archipel à explorer.',
-  },
-  {
-    to: '/jeu',
-    icon: 'dice',
-    color: '#d3dcd7',
-    title: 'Plus cher ou moins cher ?',
-    text: 'Connais-tu vraiment les prix du serveur ?',
-  },
-];
-
-function Tools() {
-  return (
-    <nav className={styles.tools} aria-label="Autres outils">
-      {TOOLS.map(({ to, icon, color, title, text }) => (
-        <Link key={to} to={to} className={`${ui.panel} ${styles.tool}`}>
-          <PixelIcon name={icon} color={color} size={48} />
-          <div>
-            <h2>{title}</h2>
-            <p className={ui.muted}>{text}</p>
-          </div>
-        </Link>
-      ))}
-    </nav>
   );
 }
 

@@ -1,0 +1,93 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  gap: 1rem;
+  align-items: start;
+}
+
+/* Le coffre reprend les bruns du bois pour se détacher des panneaux. */
+.chest {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 3px;
+  padding: clamp(0.5rem, 2vw, 1.1rem);
+  background: #6d4a24;
+  box-shadow:
+    inset 4px 4px 0 #a9793f,
+    inset -4px -4px 0 #3c2811;
+}
+
+.slot {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #2a1d10;
+  box-shadow:
+    inset 2px 2px 0 #1a1108,
+    inset -2px -2px 0 #8a6234;
+}
+
+.slot:hover {
+  background: #49331b;
+}
+
+.slot[aria-pressed='true'] {
+  outline: 3px solid var(--gold);
+  outline-offset: -2px;
+}
+
+.slot span {
+  font-size: 0.72rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.slider {
+  width: 100%;
+  height: 2rem;
+  accent-color: var(--chart);
+}
+
+.choices {
+  background: var(--slot);
+  box-shadow: var(--bevel-in);
+}
+
+.choices button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.7rem;
+  align-items: center;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.3rem 0.7rem;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.choices button:hover {
+  background: var(--panel-light);
+}
+
+@media (width < 60rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width < 40rem) {
+  .slot span {
+    display: none;
+  }
+
+  .slot svg {
+    width: 24px;
+    height: 24px;
+  }
+}

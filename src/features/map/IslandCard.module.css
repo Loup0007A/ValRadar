@@ -1,0 +1,45 @@
+.card {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.8rem;
+  min-width: 0;
+  padding: 1rem;
+  background: var(--panel);
+  box-shadow: var(--bevel-out);
+}
+
+.header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.8rem;
+  align-items: center;
+}
+
+.header h2 {
+  overflow-wrap: anywhere;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.close:hover {
+  color: var(--text);
+}
+
+.shops {
+  max-height: 30rem;
+  overflow-y: auto;
+  background: var(--slot);
+  box-shadow: var(--bevel-in);
+}
+
+.shops > * + * {
+  border-top: 2px solid var(--line);
+}

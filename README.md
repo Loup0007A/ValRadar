@@ -8,24 +8,28 @@ Site non officiel, sans lien avec Valane, Mojang ou Microsoft.
 
 ## Pages
 
-| Adresse            | Rôle                                                                        |
-| ------------------ | --------------------------------------------------------------------------- |
-| `/`                | Recherche immédiate, quoi acheter et quoi mettre en vente                   |
-| `/objets`          | Tous les objets, par catégorie et triables                                  |
-| `/objets/:id`      | Prix conseillé, vendeurs, acheteurs, évolution, simulateur de vente, alerte |
-| `/affaires`        | Offres sous le prix, objets bientôt en rupture, reventes rentables          |
-| `/marche`          | Argent échangé, coût de la vie, plus gros commerçants, prix qui bougent     |
-| `/carte`           | Une île par commerçant ; filtres `?categorie=`, `?objet=` et `?joueur=`     |
-| `/joueurs`         | Rétention, activité, temps de jeu, répartition des richesses, guildes       |
-| `/joueurs/:pseudo` | Profil de n'importe quel joueur : stats, palmarès, shops, annonces          |
-| `/guildes/:id`     | Membres, banque et alliés                                                   |
-| `/moi`             | Conseils sur ses propres shops, objets suivis et alertes de prix            |
-| `/duel`            | Comparaison de deux joueurs, partageable par son adresse                    |
-| `/liste`           | Liste de courses, budget et shops à visiter, partageable par lien           |
-| `/jeu`             | « Plus cher ou moins cher ? », avec les vrais prix                          |
+| Adresse            | Rôle                                                                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `/`                | Recherche immédiate, quoi acheter et quoi mettre en vente                                                                            |
+| `/objets`          | Tous les objets, par catégorie et triables                                                                                           |
+| `/objets/:id`      | Prix conseillé, vendeurs, acheteurs, évolution, simulateur de vente, alerte                                                          |
+| `/affaires`        | Offres sous le prix, objets bientôt en rupture, reventes rentables                                                                   |
+| `/marche`          | Argent échangé, coût de la vie, plus gros commerçants, prix qui bougent                                                              |
+| `/carte`           | Archipel des commerçants : fiche d'île, affaires, rachats, tournée de courses. Filtres `?vue=`, `?categorie=`, `?objet=`, `?joueur=` |
+| `/joueurs`         | Rétention, activité, temps de jeu, répartition des richesses, guildes                                                                |
+| `/joueurs/:pseudo` | Profil de n'importe quel joueur : stats, palmarès, shops, annonces                                                                   |
+| `/guildes/:id`     | Membres, banque et alliés                                                                                                            |
+| `/moi`             | Conseils sur ses propres shops, objets suivis et alertes de prix                                                                     |
+| `/duel`            | Comparaison de deux joueurs, partageable par son adresse                                                                             |
+| `/liste`           | Liste de courses, budget et shops à visiter, partageable par lien                                                                    |
+| `/jeu`             | « Plus cher ou moins cher ? », avec les vrais prix                                                                                   |
+| `/outils`          | Tous les outils                                                                                                                      |
+| `/radar`           | Objets qui se vendent, d'autant plus près du centre qu'ils vont manquer                                                              |
+| `/shop`            | Shop virtuel : revenu estimé d'un coffre rempli à son goût                                                                           |
+| `/atelier`         | Éditeur d'île en blocs, partageable par lien (`?ile=`) ou en image                                                                   |
 
-La touche `/` ou Ctrl+K ouvre la recherche partout. Pseudo, liste, suivi et record restent dans le
-navigateur.
+La touche `/` ou Ctrl+K ouvre la recherche partout. Pseudo, liste, suivi, coffre, île et record
+restent dans le navigateur.
 
 ## Développement
 
@@ -36,6 +40,13 @@ npm install
 npm run dev      # serveur local
 npm run check    # format, lint, tests, types et build : la même chose que la CI
 ```
+
+### Dessiner en cubes
+
+`components/pixel/voxels.ts` rend tous les cubes isométriques de l'interface : îles de la carte et
+atelier. Les liens de l'atelier codent chaque bloc par une lettre, dans l'ordre de `NAMES`
+(`features/workshop/palette.ts`) : on peut ajouter des blocs à la fin, jamais changer cet ordre, sinon
+les îles déjà partagées changeraient de matière.
 
 ## Déploiement
 
