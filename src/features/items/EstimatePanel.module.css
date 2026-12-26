@@ -1,0 +1,20 @@
+.panel {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.price {
+  color: var(--gold);
+  font-size: clamp(2rem, 7vw, 3rem);
+  font-weight: 750;
+  font-stretch: 110%;
+  line-height: 1.1;
+}

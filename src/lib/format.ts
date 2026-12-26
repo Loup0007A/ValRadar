@@ -1,0 +1,21 @@
+const LOCALE = 'fr-FR';
+const number = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
+const percent = new Intl.NumberFormat(LOCALE, { style: 'percent', maximumFractionDigits: 0 });
+const date = new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium' });
+const time = new Intl.DateTimeFormat(LOCALE, { timeStyle: 'short' });
+
+/** L'espace fine des milliers est presque invisible dans la police du site : on l'élargit. */
+export const formatNumber = (value: number): string =>
+  number.format(value).replaceAll('\u202f', '\u00a0');
+export const formatMoney = (value: number): string => `${formatNumber(value)}\u00a0$`;
+export const formatPercent = (value: number): string => percent.format(value);
+export const formatDate = (iso: string): string => date.format(new Date(iso));
+export const formatTime = (timestamp: number | string): string => time.format(new Date(timestamp));
+
+export function formatPlaytime(seconds: number): string {
+  return `${formatNumber(Math.floor(seconds / 3600))}\u00a0h`;
+}
+
+export function plural(count: number, singular: string, many = `${singular}s`): string {
+  return `${formatNumber(count)}\u00a0${count < 2 ? singular : many}`;
+}

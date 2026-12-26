@@ -1,0 +1,25 @@
+.offer {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) 1.4fr auto;
+  gap: 0.4rem 1.5rem;
+  align-items: center;
+  padding: 0.7rem 1rem;
+}
+
+.price {
+  font-size: 1.05rem;
+}
+
+.owner {
+  overflow-wrap: anywhere;
+}
+
+@media (width < 36rem) {
+  .offer {
+    grid-template-columns: 1fr auto;
+  }
+
+  .place {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,0 +1,112 @@
+/* Briques visuelles partagées par plusieurs pages. */
+
+.page {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.header {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.section {
+  display: grid;
+  gap: 1rem;
+}
+
+.lead {
+  max-width: 62ch;
+  color: var(--muted);
+}
+
+.panel {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.rows {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.rows > * + * {
+  border-top: 1px solid var(--line);
+}
+
+.button,
+.buttonQuiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.button {
+  background: var(--action);
+  color: var(--on-action);
+}
+
+.button:hover {
+  filter: brightness(1.1);
+}
+
+.buttonQuiet {
+  border-color: var(--line);
+  background: transparent;
+}
+
+.buttonQuiet:hover {
+  background: var(--surface-raised);
+}
+
+.input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--ground);
+}
+
+.input::placeholder {
+  color: var(--muted);
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.good {
+  color: var(--good);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -1,0 +1,18 @@
+.box {
+  position: relative;
+}
+
+.box svg {
+  position: absolute;
+  top: 50%;
+  left: 0.9rem;
+  color: var(--muted);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.box input {
+  min-height: 3.25rem;
+  padding-left: 2.8rem;
+  font-size: 1.05rem;
+}

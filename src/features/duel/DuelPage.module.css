@@ -1,0 +1,58 @@
+.form {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.table th,
+.table td {
+  padding: 0.8rem clamp(0.5rem, 2vw, 1rem);
+  border-top: 1px solid var(--line);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.table thead :is(td, th) {
+  border-top: 0;
+  font-size: 1.15rem;
+}
+
+.table thead td {
+  width: 26%;
+}
+
+.table tbody th {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.winner {
+  color: var(--good);
+  font-weight: 700;
+}
+
+.winner svg {
+  margin-left: 0.4rem;
+  vertical-align: -0.15em;
+}
+
+@media (width < 36rem) {
+  .form {
+    grid-template-columns: 1fr;
+  }
+
+  .table {
+    font-size: 0.9rem;
+  }
+
+  .table thead th {
+    font-size: 1rem;
+  }
+}
