@@ -61,3 +61,39 @@ export function judgeTrade(given: Pan, received: Pan): Verdict {
     isUnsure: loads.some(({ item }) => item.estimate?.confidence === 'low'),
   };
 }
+
+/** De quoi rétablir l'équilibre avec un objet courant. */
+export interface Makeweight {
+  item: Item;
+  quantity: number;
+  value: number;
+}
+
+const MAX_STACKS = 27;
+const STACK = 64;
+/** Écart accepté entre l'appoint et ce qui manque. */
+const MAKEWEIGHT_ERROR = 0.04;
+
+/** Objets les plus échangés dont un nombre entier d'unités vaut à peu près la somme manquante. */
+export function findMakeweights(
+  gap: number,
+  { items }: Catalog,
+  excluded: ReadonlySet<string>,
+  count: number,
+): Makeweight[] {
+  return items
+    .flatMap((item) => {
+      const { estimate, history } = item;
+      if (!estimate || !history || estimate.confidence === 'low' || excluded.has(item.id))
+        return [];
+      const quantity = Math.round(gap / estimate.price);
+      const value = quantity * estimate.price;
+      const isPractical = quantity >= 1 && quantity <= MAX_STACKS * STACK;
+      return isPractical && Math.abs(value / gap - 1) <= MAKEWEIGHT_ERROR
+        ? [{ item, quantity, value, traded: history.median * history.volume }]
+        : [];
+    })
+    .sort((a, b) => b.traded - a.traded)
+    .slice(0, count)
+    .map(({ item, quantity, value }) => ({ item, quantity, value }));
+}

@@ -19,7 +19,7 @@
 
 .loads li {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) 5.5rem auto auto;
   gap: 0.7rem;
   align-items: center;
   min-height: 2.75rem;
@@ -38,4 +38,16 @@
 
 .loads button:hover {
   color: var(--bad);
+}
+
+@media (width < 36rem) {
+  .loads li {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+  }
+
+  .loads input {
+    grid-row: 2;
+    grid-column: 2;
+    margin-bottom: 0.4rem;
+  }
 }

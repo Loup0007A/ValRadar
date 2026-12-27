@@ -16,6 +16,8 @@ export interface ListEntry {
   /** Gardé pour pouvoir nommer un objet qui n'est plus en vente. */
   name: string;
   quantity: number;
+  /** Prix unitaire à ne pas dépasser ; null pour acheter à n'importe quel prix. */
+  maxPrice: number | null;
   receipts: Receipt[];
 }
 
@@ -50,6 +52,10 @@ export interface EntryStatus {
   planned: number;
   /** Introuvable en stock pour l'instant. */
   unavailable: number;
+  /** En stock, mais au-dessus du prix maximum de l'objet. */
+  tooExpensive: number;
+  /** Prix le plus bas du moment, quel que soit le prix maximum. */
+  lowestPrice: number | null;
   /** Disponible, mais au-delà du budget. */
   overBudget: number;
   /** Écart entre le prix moyen prévu et le prix conseillé ; null sans repère sûr. */
@@ -79,7 +85,16 @@ export function planShopping(
   const needs = entries.map((entry) => {
     const item = catalog.byId.get(entry.itemId) ?? null;
     const needed = Math.max(0, entry.quantity - boughtOf(entry));
-    return { entry, item, needed, offers: item ? availableOffers(item, entry, now) : [] };
+    const available = item ? availableOffers(item, entry, now) : [];
+    const maxPrice = entry.maxPrice ?? Infinity;
+    return {
+      entry,
+      item,
+      needed,
+      offers: available.filter(({ unitPrice }) => unitPrice <= maxPrice),
+      pricier: available.filter(({ unitPrice }) => unitPrice > maxPrice),
+      lowestPrice: available[0]?.unitPrice ?? null,
+    };
   });
   const preferred = strategy === 'fewest' ? chooseSellers(needs) : null;
 
@@ -87,7 +102,7 @@ export function planShopping(
   const statuses: EntryStatus[] = [];
   let money = budget ?? Infinity;
 
-  for (const { entry, item, needed, offers } of needs) {
+  for (const { entry, item, needed, offers, pricier, lowestPrice } of needs) {
     const ranked = preferred
       ? offers.toSorted((a, b) => rankOf(preferred, a) - rankOf(preferred, b))
       : offers;
@@ -106,13 +121,19 @@ export function planShopping(
       blocked += wanted - affordable;
       missing -= wanted;
     }
+    const tooExpensive = Math.min(
+      missing,
+      pricier.reduce((sum, { quantity }) => sum + quantity, 0),
+    );
     const estimate = item?.estimate;
     statuses.push({
       entry,
       item,
       bought: boughtOf(entry),
       planned,
-      unavailable: missing,
+      unavailable: missing - tooExpensive,
+      tooExpensive,
+      lowestPrice,
       overBudget: blocked,
       gap:
         estimate && estimate.confidence !== 'low' && planned > 0

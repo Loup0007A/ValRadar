@@ -3,11 +3,13 @@ import { useSearchParams } from 'react-router';
 import { ItemLink } from '@/components/ItemLink';
 import { MarketView } from '@/components/MarketView';
 import { Notice } from '@/components/Notice';
+import { CATEGORIES, categoryOf, type Category } from '@/domain/category';
 import type { Catalog } from '@/domain/catalog';
 import { scan, type RadarMode } from '@/domain/radar';
 import { formatCompactMoney, formatMoney, plural } from '@/lib/format';
 import { usePageTitle } from '@/lib/usePageTitle';
 import ui from '@/styles/ui.module.css';
+import { EchoActions } from './EchoActions';
 import { MODES } from './modes';
 import styles from './RadarPage.module.css';
 import { RadarScreen } from './RadarScreen';
@@ -49,14 +51,26 @@ export function RadarPage() {
 }
 
 function Radar({ catalog, mode }: { catalog: Catalog; mode: RadarMode }) {
-  const { echoes, sectors, rings } = useMemo(() => scan(catalog.items, mode), [catalog, mode]);
+  const [category, setCategory] = useState<Category | null>(null);
+  const whole = useMemo(() => scan(catalog.items, mode), [catalog, mode]);
+  // Une catégorie seule occupe tout le cadran : ses échos ont enfin la place de s'écarter.
+  const { echoes, sectors, rings } = useMemo(
+    () =>
+      category
+        ? scan(
+            catalog.items.filter(({ material }) => categoryOf(material) === category),
+            mode,
+          )
+        : whole,
+    [catalog, category, mode, whole],
+  );
   const [reach, setReach] = useState(100);
   const [selectedId, setSelectedId] = useState('');
   const { ring, describe, closest, empty } = MODES[mode];
-  if (echoes.length === 0) return <Notice>Le radar ne capte rien en ce moment.</Notice>;
+  if (whole.echoes.length === 0) return <Notice>{empty}</Notice>;
 
   // Curseur logarithmique : les prix vont de quelques centimes à plusieurs millions.
-  const prices = echoes.map(({ price }) => price);
+  const prices = whole.echoes.map(({ price }) => price);
   const [low, high] = [Math.min(...prices), Math.max(...prices)];
   const maxPrice = reach === 100 ? high : low * (high / low) ** (reach / 100);
   const visible = echoes.filter(({ price }) => price <= maxPrice);
@@ -75,25 +89,45 @@ function Radar({ catalog, mode }: { catalog: Catalog; mode: RadarMode }) {
         describe={describe}
         selectedId={selectedId}
         onSelect={setSelectedId}
+        onSector={(next) => {
+          setCategory(category ? null : next);
+        }}
       />
       <div className={ui.section}>
-        <label className={`${ui.panel} ${ui.field}`}>
-          Portée du radar : objets à moins de {formatCompactMoney(maxPrice)}
-          <input
-            type="range"
-            className={ui.slider}
-            min={0}
-            max={100}
-            value={reach}
-            aria-valuetext={formatMoney(maxPrice)}
-            onChange={(event) => {
-              setReach(Number(event.target.value));
-            }}
-          />
-          <span className={ui.muted} role="status">
-            {plural(visible.length, 'écho')}
-          </span>
-        </label>
+        <div className={`${ui.panel} ${ui.section}`}>
+          <label className={ui.field}>
+            Secteur
+            <select
+              className={ui.input}
+              value={category ?? ''}
+              onChange={(event) => {
+                setCategory(CATEGORIES.find((name) => name === event.target.value) ?? null);
+              }}
+            >
+              <option value="">Tout le marché</option>
+              {whole.sectors.map(({ category: name }) => (
+                <option key={name}>{name}</option>
+              ))}
+            </select>
+          </label>
+          <label className={ui.field}>
+            Portée du radar : objets à moins de {formatCompactMoney(maxPrice)}
+            <input
+              type="range"
+              className={ui.slider}
+              min={0}
+              max={100}
+              value={reach}
+              aria-valuetext={formatMoney(maxPrice)}
+              onChange={(event) => {
+                setReach(Number(event.target.value));
+              }}
+            />
+            <span className={ui.muted} role="status">
+              {plural(visible.length, 'écho')}
+            </span>
+          </label>
+        </div>
         <div className={ui.titleRow}>
           <h2>{selected ? 'Écho choisi' : closest}</h2>
           {selected && (
@@ -121,6 +155,7 @@ function Radar({ catalog, mode }: { catalog: Catalog; mode: RadarMode }) {
         ) : (
           <Notice>{empty}</Notice>
         )}
+        {selected && <EchoActions key={selected.id} echo={selected} />}
       </div>
     </div>
   );

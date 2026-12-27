@@ -5,6 +5,7 @@ import type { EntryStatus } from '@/domain/shoppingPlan';
 import { formatMoney, formatNumber, formatPercent } from '@/lib/format';
 import ui from '@/styles/ui.module.css';
 import styles from './EntryList.module.css';
+import { MaxPriceInput } from './MaxPriceInput';
 import { QuantityInput } from './QuantityInput';
 import { shoppingList } from './shoppingListStore';
 
@@ -24,7 +25,7 @@ export function EntryList({ statuses }: { statuses: readonly EntryStatus[] }) {
 
 function Entry({ status }: { status: EntryStatus }) {
   const { entry, item, bought } = status;
-  const { itemId, name, quantity, receipts } = entry;
+  const { itemId, name, quantity, maxPrice, receipts } = entry;
   const verdict = judge(status);
   return (
     <li className={styles.entry}>
@@ -63,14 +64,29 @@ function Entry({ status }: { status: EntryStatus }) {
           </details>
         )}
       </div>
-      <QuantityInput
-        key={quantity}
-        label={`Quantité de ${name}`}
-        quantity={quantity}
-        onChange={(next) => {
-          shoppingList.setQuantity(itemId, next);
-        }}
-      />
+      <div className={styles.settings}>
+        <div className={ui.field}>
+          <span aria-hidden>Quantité</span>
+          <QuantityInput
+            key={quantity}
+            label={`Quantité de ${name}`}
+            quantity={quantity}
+            onChange={(next) => {
+              shoppingList.setQuantity(itemId, next);
+            }}
+          />
+        </div>
+        <div className={ui.field}>
+          <span aria-hidden>Prix maximum</span>
+          <MaxPriceInput
+            label={`Prix maximum de ${name}`}
+            maxPrice={maxPrice}
+            onChange={(next) => {
+              shoppingList.setMaxPrice(itemId, next);
+            }}
+          />
+        </div>
+      </div>
       <button
         type="button"
         className={styles.remove}
@@ -89,16 +105,24 @@ const GOOD_GAP = -0.1;
 const BAD_GAP = 0.3;
 
 function judge(status: EntryStatus): { text: string; tone?: string | undefined } {
-  const { entry, bought, planned, unavailable, overBudget, gap } = status;
+  const { entry, bought, planned, unavailable, tooExpensive, lowestPrice, overBudget, gap } =
+    status;
   if (bought >= entry.quantity) return { text: 'Acheté', tone: ui.good };
   if (planned === 0 && overBudget > 0) return { text: 'Hors budget', tone: ui.bad };
+  if (planned === 0 && tooExpensive > 0 && lowestPrice !== null) {
+    return {
+      text: `Trop cher : ${formatMoney(lowestPrice)} au mieux, je guette la baisse`,
+      tone: ui.bad,
+    };
+  }
   if (planned === 0) return { text: 'En rupture : je te préviens dès son retour', tone: ui.bad };
   const missing = [
     unavailable > 0 && `il en manque ${formatNumber(unavailable)} en stock`,
+    tooExpensive > 0 && `${formatNumber(tooExpensive)} au-dessus de ton prix`,
     overBudget > 0 && `${formatNumber(overBudget)} hors budget`,
   ].filter((part) => part !== false);
   if (missing.length > 0) {
-    return { text: `${formatNumber(planned)} trouvés, ${missing.join(' et ')}` };
+    return { text: `${formatNumber(planned)} trouvés, ${missing.join(', ')}` };
   }
   if (gap !== null && gap <= GOOD_GAP) {
     return { text: `Bon moment : ${formatPercent(-gap)} sous le prix conseillé`, tone: ui.good };

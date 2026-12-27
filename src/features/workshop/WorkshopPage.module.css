@@ -30,11 +30,6 @@
   box-shadow: var(--bevel-in);
 }
 
-.block span {
-  width: 1.6rem;
-  height: 1.6rem;
-}
-
 .block[aria-pressed='true'] {
   outline: 3px solid var(--gold);
   outline-offset: -1px;

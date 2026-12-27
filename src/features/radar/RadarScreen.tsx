@@ -1,5 +1,6 @@
 import { ItemSprite } from '@/components/pixel/ItemIcon';
 import { categoryColor } from '@/components/pixel/categoryColors';
+import type { Category } from '@/domain/category';
 import type { Echo, Ring, Sector } from '@/domain/radar';
 import styles from './RadarScreen.module.css';
 
@@ -7,6 +8,8 @@ const SWEEP_SECONDS = 7;
 /** Rayon du cadran et de l'anneau gradué qui l'entoure, dans l'unité du dessin. */
 const DISC = 100;
 const RIM = 118;
+/** Longueur maximale de l'arc sur lequel s'écrit un nom : au-delà d'un demi-tour, il se retourne. */
+const MAX_LABEL_TURN = 0.45;
 const TICKS = Array.from({ length: 72 }, (_, index) => index / 72);
 
 const at = (turn: number, radius: number): string => {
@@ -24,14 +27,16 @@ interface RadarScreenProps {
   describe: (echo: Echo) => string;
   selectedId: string;
   onSelect: (id: string) => void;
+  /** Un secteur du cadran a été touché. */
+  onSector: (category: Category) => void;
 }
 
 export function RadarScreen(props: RadarScreenProps) {
-  const { echoes, sectors, rings, ringLabel, describe, selectedId, onSelect } = props;
+  const { echoes, sectors, rings, ringLabel, describe, selectedId, onSelect, onSector } = props;
   return (
     <div className={styles.case}>
       <div className={styles.screen} style={{ '--sweep': `${SWEEP_SECONDS}s` }}>
-        <Dial sectors={sectors} rings={rings} ringLabel={ringLabel} />
+        <Dial sectors={sectors} rings={rings} ringLabel={ringLabel} onSector={onSector} />
         <div className={styles.disc}>
           <div className={styles.sweep} />
           <span className={styles.pulse} />
@@ -76,9 +81,10 @@ export function RadarScreen(props: RadarScreenProps) {
   );
 }
 
-type DialProps = Pick<RadarScreenProps, 'sectors' | 'rings' | 'ringLabel'>;
+type DialProps = Pick<RadarScreenProps, 'sectors' | 'rings' | 'ringLabel' | 'onSector'>;
 
-function Dial({ sectors, rings, ringLabel }: DialProps) {
+/** Le menu « Secteur » fait la même chose que l'anneau, pour le clavier et les lecteurs d'écran. */
+function Dial({ sectors, rings, ringLabel, onSector }: DialProps) {
   return (
     <svg className={styles.dial} viewBox={`${-RIM} ${-RIM} ${RIM * 2} ${RIM * 2}`} aria-hidden>
       <circle className={styles.bezel} r={RIM - 1} />
@@ -101,13 +107,22 @@ function Dial({ sectors, rings, ringLabel }: DialProps) {
           ))}
       </g>
       {sectors.map(({ category, start, end }) => {
-        const middle = (start + end) / 2;
+        // Seul sur le cadran, un secteur porte son nom tout en haut.
+        const middle = sectors.length === 1 ? 0 : (start + end) / 2;
+        const half = Math.min((end - start) / 2, MAX_LABEL_TURN / 2);
+        const [left, right] = [middle - half, middle + half];
         // En bas du cadran, le texte repart dans l'autre sens pour rester à l'endroit.
         const isBelow = middle > 0.25 && middle < 0.75;
         const id = `radar-${category}`;
         const [from, to] = [start + 0.004, end - 0.004];
         return (
-          <g key={category}>
+          <g
+            key={category}
+            className={styles.wedge}
+            onClick={() => {
+              onSector(category);
+            }}
+          >
             <path
               d={arc(from, to, DISC + 2.5)}
               className={styles.sector}
@@ -118,8 +133,8 @@ function Dial({ sectors, rings, ringLabel }: DialProps) {
               fill="none"
               d={
                 isBelow
-                  ? `M${at(to, RIM - 4.5)}A${RIM - 4.5} ${RIM - 4.5} 0 0 0 ${at(from, RIM - 4.5)}`
-                  : arc(from, to, RIM - 11)
+                  ? `M${at(right, RIM - 4.5)}A${RIM - 4.5} ${RIM - 4.5} 0 0 0 ${at(left, RIM - 4.5)}`
+                  : arc(left, right, RIM - 11)
               }
             />
             <text className={styles.category}>

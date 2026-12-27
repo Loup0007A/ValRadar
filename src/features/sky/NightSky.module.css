@@ -1,3 +1,7 @@
+.window {
+  position: relative;
+}
+
 /* Sur petit écran, le ciel garde sa taille et se parcourt au doigt. */
 .frame {
   overflow: auto;
@@ -5,6 +9,8 @@
 }
 
 .sky {
+  --travel: 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+
   position: relative;
   min-width: 52rem;
   aspect-ratio: 1000 / 620;
@@ -17,17 +23,47 @@
   inset: 0;
 }
 
-.sky polyline {
+.lines {
+  transition: transform var(--travel);
+}
+
+.lines polyline {
   fill: none;
   stroke: #86b9d8;
   stroke-width: 1.2;
   opacity: 0.55;
+  vector-effect: non-scaling-stroke;
 }
 
-.sky text {
-  fill: #cfe4f0;
-  font: 400 25px var(--display);
-  text-anchor: middle;
+.lines .faded {
+  opacity: 0.12;
+}
+
+.lines .crew {
+  stroke: var(--gold);
+  stroke-width: 2;
+  opacity: 0.9;
+}
+
+/* Le nom d'une constellation : toucher pour s'approcher. */
+.title {
+  position: absolute;
+  z-index: 1;
+  min-height: 2.75rem;
+  padding: 0 0.8rem;
+  border: 0;
+  background: none;
+  color: #cfe4f0;
+  font: 400 1.55rem/1 var(--display);
+  translate: -50% -50%;
+  transition:
+    left var(--travel),
+    top var(--travel);
+}
+
+.title:hover,
+.title[aria-pressed='true'] {
+  color: var(--gold);
 }
 
 /* Deux rideaux d'aurore qui respirent en bas du ciel. */
@@ -47,48 +83,90 @@
   }
 }
 
-.shooting {
+/*
+ * Étoiles filantes. La tête est à gauche de la traînée et l'étoile avance vers sa propre gauche :
+ * tourner d'abord, avancer ensuite, garde toujours la traînée dans l'axe de la trajectoire.
+ */
+.shower span {
   position: absolute;
-  top: 12%;
-  left: 70%;
-  width: 90px;
+  top: var(--top);
+  left: var(--left);
+  width: var(--tail);
   height: 2px;
-  background: linear-gradient(90deg, #fff, transparent);
+  background: linear-gradient(90deg, #fff, rgb(160 210 255 / 0.6) 25%, transparent);
   opacity: 0;
-  rotate: -28deg;
-  animation: shoot 17s linear 4s infinite;
+  transform: rotate(var(--angle));
+  transform-origin: 0 50%;
+  animation: shoot var(--every) linear var(--delay) infinite;
+}
+
+.shower span:nth-child(1) {
+  --top: 8%;
+  --left: 74%;
+  --angle: -28deg;
+  --tail: 110px;
+  --every: 17s;
+  --delay: 3s;
+}
+
+.shower span:nth-child(2) {
+  --top: 30%;
+  --left: 40%;
+  --angle: -16deg;
+  --tail: 80px;
+  --every: 29s;
+  --delay: 11s;
+}
+
+/* Celle-ci part vers la droite. */
+.shower span:nth-child(3) {
+  --top: 14%;
+  --left: 22%;
+  --angle: 208deg;
+  --tail: 130px;
+  --every: 41s;
+  --delay: 20s;
 }
 
 @keyframes shoot {
   0% {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateX(0);
+  }
+
+  0.6% {
     opacity: 1;
-    translate: 0 0;
   }
 
   4%,
   100% {
     opacity: 0;
-    translate: -420px 0;
+    transform: rotate(var(--angle)) translateX(-460px);
   }
 }
 
 .star {
   position: absolute;
   translate: -50% -50%;
+  transition:
+    left var(--travel),
+    top var(--travel),
+    opacity 0.3s;
 }
 
-.star a {
+.star button {
   position: relative;
   display: grid;
   place-items: center;
   min-width: 14px;
   min-height: 14px;
-  color: var(--text);
-  text-decoration: none;
+  padding: 0;
+  border: 0;
+  background: none;
 }
 
 /* L'étoile : un carré, et une croix de lumière pour les plus grandes. */
-.star a::before {
+.star button::before {
   width: var(--size);
   height: var(--size);
   background: #f4f8ff;
@@ -97,7 +175,7 @@
   animation: twinkle 4s steps(4) var(--twinkle) infinite alternate;
 }
 
-.named a::before {
+.golden button::before {
   background: #ffe9a8;
   box-shadow: 0 0 calc(var(--size) * 1.8) rgb(255 214 110 / 0.9);
 }
@@ -119,8 +197,8 @@
 }
 
 .named span,
-.star a:hover span,
-.star a:focus-visible span,
+.star button:hover span,
+.star button:focus-visible span,
 .target span {
   display: block;
 }
@@ -136,11 +214,11 @@
   z-index: 2;
 }
 
-.star a:hover::before {
+.star button:hover::before {
   scale: 1.6;
 }
 
-.target a {
+.target button {
   outline: 3px solid var(--gold);
   outline-offset: 5px;
 }
@@ -151,6 +229,35 @@
   font-weight: 650;
 }
 
-.faded {
+.star.faded {
   opacity: 0.14;
+}
+
+/* Les étoiles des autres constellations sortent du champ, et du parcours au clavier. */
+.star.away {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.card {
+  position: absolute;
+  z-index: 3;
+  bottom: 1rem;
+  width: 21rem;
+}
+
+.card[data-side='left'] {
+  left: 1rem;
+}
+
+.card[data-side='right'] {
+  right: 1rem;
+}
+
+@media (width < 52rem) {
+  .card {
+    position: static;
+    width: auto;
+    margin-top: 0.6rem;
+  }
 }

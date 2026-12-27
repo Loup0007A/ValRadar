@@ -1,0 +1,14 @@
+.advice {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 1rem;
+}
+
+.advice > li {
+  background: var(--panel);
+  box-shadow: var(--bevel-out);
+}
+
+.advice h3 {
+  padding: 0.8rem 1rem 0;
+}

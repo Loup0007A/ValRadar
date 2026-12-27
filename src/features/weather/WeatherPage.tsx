@@ -1,13 +1,22 @@
 import { Link } from 'react-router';
 import { MarketView } from '@/components/MarketView';
 import type { Catalog } from '@/domain/catalog';
-import { forecastMarket, marketTension, type Forecast, type Sky } from '@/domain/weather';
+import {
+  adviseDay,
+  forecastMarket,
+  forecastWeek,
+  marketTension,
+  type Forecast,
+  type Sky,
+} from '@/domain/weather';
 import { formatChange, plural } from '@/lib/format';
 import { usePageTitle } from '@/lib/usePageTitle';
 import ui from '@/styles/ui.module.css';
+import { AdviceList } from './AdviceList';
 import { Barometer } from './Barometer';
 import { SkyScene } from './SkyScene';
 import styles from './WeatherPage.module.css';
+import { WeekStrip } from './WeekStrip';
 
 const SKIES: Record<Sky, { name: string; advice: string }> = {
   soleil: { name: 'Grand soleil', advice: 'Du choix et des prix calmes : achète.' },
@@ -44,11 +53,16 @@ function Bulletin({ catalog }: { catalog: Catalog }) {
   return (
     <>
       <Barometer tension={marketTension(forecasts)} />
-      <ul className={styles.cards}>
-        {forecasts.map((forecast) => (
-          <ForecastCard key={forecast.category} forecast={forecast} />
-        ))}
-      </ul>
+      <AdviceList advice={adviseDay(catalog.items)} />
+      <WeekStrip week={forecastWeek(catalog.items, new Date())} />
+      <section className={ui.section}>
+        <h2>Par catégorie</h2>
+        <ul className={styles.cards}>
+          {forecasts.map((forecast) => (
+            <ForecastCard key={forecast.category} forecast={forecast} />
+          ))}
+        </ul>
+      </section>
     </>
   );
 }
@@ -61,7 +75,7 @@ function ForecastCard({ forecast }: { forecast: Forecast }) {
       <SkyScene sky={sky} category={category} />
       <div className={styles.text}>
         <div className={ui.titleRow}>
-          <h2>{category}</h2>
+          <h3>{category}</h3>
           <span className={ui.muted}>{name}</span>
         </div>
         <p>{advice}</p>

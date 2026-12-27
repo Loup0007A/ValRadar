@@ -19,6 +19,7 @@ const [store, useStore] = createPersistentStore<ListEntry[]>(
       itemId: z.string(),
       name: z.string(),
       quantity: z.number().int().min(1).max(MAX_QUANTITY),
+      maxPrice: z.number().positive().nullable().default(null),
       // Absent des listes enregistrées avant l'arrivée des achats cochés.
       receipts: z.array(receiptSchema).default([]),
     }),
@@ -61,12 +62,15 @@ export const shoppingList = {
     } else {
       store.set([
         ...store.get(),
-        { itemId, name, quantity: clampQuantity(quantity), receipts: [] },
+        { itemId, name, quantity: clampQuantity(quantity), maxPrice: null, receipts: [] },
       ]);
     }
   },
   setQuantity(itemId: string, quantity: number) {
     updateEntry(itemId, (entry) => ({ ...entry, quantity: clampQuantity(quantity) }));
+  },
+  setMaxPrice(itemId: string, maxPrice: number | null) {
+    updateEntry(itemId, (entry) => ({ ...entry, maxPrice }));
   },
   buy(itemId: string, receipt: Receipt) {
     updateEntry(itemId, (entry) => ({ ...entry, receipts: [...entry.receipts, receipt] }));

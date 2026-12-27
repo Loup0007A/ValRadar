@@ -13,7 +13,7 @@ export interface Star {
 
 export interface Constellation {
   facet: FacetName;
-  /** Centre du nom, en fraction du ciel. */
+  /** Centre de la figure, en fraction du ciel. */
   x: number;
   y: number;
   stars: Star[];
@@ -64,7 +64,7 @@ export function mapSky(archive: BoardsArchive): Constellation[] {
     return {
       facet,
       x: centerX,
-      y: centerY - REACH.y - 0.035,
+      y: centerY,
       stars,
       figure: linkStars(stars.slice(0, FIGURE_SIZE)),
     };
@@ -84,7 +84,7 @@ function place(name: string, rank: number, count: number): { turn: number; radiu
 }
 
 /** De proche en proche, pour un tracé lisible. */
-function linkStars(stars: readonly Star[]): Star[] {
+export function linkStars(stars: readonly Star[]): Star[] {
   const remaining = [...stars];
   const path = remaining.splice(0, 1);
   while (remaining.length > 0) {
@@ -94,4 +94,34 @@ function linkStars(stars: readonly Star[]): Star[] {
     path.push(...remaining.splice(distances.indexOf(Math.min(...distances)), 1));
   }
   return path;
+}
+
+export interface StarPlace {
+  /** Rang dans sa constellation, à partir de 1. */
+  rank: number;
+  above: Star | null;
+  below: Star | null;
+}
+
+/** Place d'une étoile parmi celles de sa constellation, et ses deux voisines au classement. */
+export function placeOf(sky: readonly Constellation[], star: Star): StarPlace {
+  const stars = sky.find(({ facet }) => facet === star.facet)?.stars ?? [];
+  const index = stars.indexOf(star);
+  return {
+    rank: index + 1,
+    above: stars[index - 1] ?? null,
+    below: stars[index + 1] ?? null,
+  };
+}
+
+/** L'étoile de ce pseudo, ou la première dont le pseudo commence ainsi. */
+export function findStar(sky: readonly Constellation[], query: string): Star | null {
+  const wanted = query.trim().toLowerCase();
+  if (!wanted) return null;
+  const stars = sky.flatMap((constellation) => constellation.stars);
+  return (
+    stars.find(({ name }) => name.toLowerCase() === wanted) ??
+    stars.find(({ name }) => name.toLowerCase().startsWith(wanted)) ??
+    null
+  );
 }

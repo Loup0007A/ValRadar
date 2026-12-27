@@ -31,5 +31,6 @@ export const decodeList = (text: string, catalog: Catalog): ListEntry[] =>
     itemId,
     name: catalog.byId.get(itemId)?.name ?? itemId,
     quantity,
+    maxPrice: null,
     receipts: [],
   }));

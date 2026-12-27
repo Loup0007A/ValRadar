@@ -52,15 +52,17 @@ function Planner({ catalog }: { catalog: Catalog }) {
 
 function ListActions({ plan: { statuses } }: { plan: ShoppingPlan }) {
   const [state, setState] = useState(notificationState);
-  const isWaiting = statuses.some(({ unavailable }) => unavailable > 0);
+  const isWaiting = statuses.some(
+    ({ unavailable, tooExpensive }) => unavailable + tooExpensive > 0,
+  );
   const code = encodeLoads(statuses.map(({ entry }) => entry));
   return (
     <section className={ui.section} aria-label="Actions">
       {isWaiting && state === 'askable' && (
         <Notice>
           <p>
-            Des objets manquent. Laisse ValRadar ouvert dans un onglet et je te préviens quand ils
-            reviennent.
+            Des objets manquent ou sont trop chers. Laisse ValRadar ouvert dans un onglet et je te
+            préviens quand tu peux les acheter.
           </p>
           <button
             type="button"

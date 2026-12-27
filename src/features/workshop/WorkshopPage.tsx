@@ -1,16 +1,25 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type KeyboardEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import { CopyButton } from '@/components/CopyButton';
 import { PixelIcon } from '@/components/pixel/PixelIcon';
-import { decodeBuild, encodeBuild, toIndex, type Build, type Cell } from '@/domain/workshop';
+import {
+  decodeBuild,
+  encodeBuild,
+  toIndex,
+  type Brush,
+  type Build,
+  type Cell,
+} from '@/domain/workshop';
 import { formatNumber, plural } from '@/lib/format';
 import { isNight } from '@/lib/daylight';
 import { usePageTitle } from '@/lib/usePageTitle';
 import ui from '@/styles/ui.module.css';
+import { BlockSwatch } from './BlockSwatch';
 import { downloadBuild } from './downloadBuild';
 import { LETTERS, PALETTE } from './palette';
 import type { View } from './scene';
-import { ERASER, Stage } from './Stage';
+import { Quote } from './Quote';
+import { ERASER, PICKER, Stage } from './Stage';
 import { TEMPLATES } from './templates';
 import styles from './WorkshopPage.module.css';
 import { useSavedBuild, workshopStore } from './workshopStore';
@@ -44,7 +53,8 @@ function SharedIsland({ code, onLeave }: { code: string; onLeave: () => void }) 
   const build = useMemo(() => decodeBuild(code, LETTERS), [code]);
   return (
     <section className={`${ui.section} ${styles.viewer}`} aria-label="Île partagée">
-      <Stage build={build} view={view} tool={null} onEdit={() => undefined} />
+      <Stage build={build} view={view} tool={null} />
+
       <div className={ui.actions}>
         <ViewButtons view={view} onChange={setView} />
         <button
@@ -70,34 +80,54 @@ function Editor() {
   const build = useMemo(() => decodeBuild(code, LETTERS), [code]);
   const [tool, setTool] = useState('A');
   const [view, setView] = useState<View>(() => ({ quarters: 0, night: isNight(new Date()) }));
-  const [mirrored, setMirrored] = useState(false);
+  const [brush, setBrush] = useState<Brush>({ mirrored: false, wide: false });
   const [past, setPast] = useState<readonly string[]>([]);
+  const [future, setFuture] = useState<readonly string[]>([]);
 
   const change = (next: Build) => {
     const nextCode = encodeBuild(next);
     if (nextCode === code) return;
     setPast([...past, code].slice(-MAX_UNDO));
+    setFuture([]);
     workshopStore.set(nextCode);
   };
   const edit = (cells: Cell[], letter: string | null) => {
     const next = new Map(build);
-    for (const cell of cells) {
-      if (letter) next.set(toIndex(cell), letter);
-      else next.delete(toIndex(cell));
-    }
+    cells.forEach((cell, rank) => {
+      const index = toIndex(cell);
+      if (!letter) next.delete(index);
+      // Autour de la case visée, un geste large comble les vides sans rien remplacer.
+      else if (rank === 0 || !next.has(index)) next.set(index, letter);
+    });
     change(next);
   };
   const undo = () => {
     const previous = past.at(-1);
     if (previous === undefined) return;
     setPast(past.slice(0, -1));
+    setFuture([...future, code]);
     workshopStore.set(previous);
+  };
+  const redo = () => {
+    const next = future.at(-1);
+    if (next === undefined) return;
+    setFuture(future.slice(0, -1));
+    setPast([...past, code]);
+    workshopStore.set(next);
+  };
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (!event.ctrlKey && !event.metaKey) return;
+    const key = event.key.toLowerCase();
+    if (key === 'y' || (key === 'z' && event.shiftKey)) redo();
+    else if (key === 'z') undo();
+    else return;
+    event.preventDefault();
   };
 
   return (
-    <section className={styles.editor} aria-label="Éditeur">
+    <section className={styles.editor} aria-label="Éditeur" onKeyDown={onKeyDown}>
       <div className={ui.section}>
-        <Stage build={build} view={view} mirrored={mirrored} tool={tool} onEdit={edit} />
+        <Stage build={build} view={view} brush={brush} tool={tool} onEdit={edit} onPick={setTool} />
         <div className={ui.actions}>
           <ViewButtons view={view} onChange={setView} />
           <button
@@ -112,12 +142,30 @@ function Editor() {
           <button
             type="button"
             className={ui.buttonQuiet}
-            aria-pressed={mirrored}
+            disabled={future.length === 0}
+            onClick={redo}
+          >
+            Rétablir
+          </button>
+          <button
+            type="button"
+            className={ui.buttonQuiet}
+            aria-pressed={brush.mirrored}
             onClick={() => {
-              setMirrored(!mirrored);
+              setBrush({ ...brush, mirrored: !brush.mirrored });
             }}
           >
             Symétrie
+          </button>
+          <button
+            type="button"
+            className={ui.buttonQuiet}
+            aria-pressed={brush.wide}
+            onClick={() => {
+              setBrush({ ...brush, wide: !brush.wide });
+            }}
+          >
+            Pinceau 3 × 3
           </button>
           <p className={ui.muted} role="status">
             {plural(build.size, 'bloc')}
@@ -129,7 +177,7 @@ function Editor() {
         <div className={ui.section}>
           <h2>Blocs</h2>
           <div className={styles.palette} role="group" aria-label="Blocs">
-            {PALETTE.map(({ letter, name, style }) => (
+            {PALETTE.map(({ letter, name }) => (
               <button
                 key={letter}
                 type="button"
@@ -141,11 +189,7 @@ function Editor() {
                   setTool(letter);
                 }}
               >
-                <span
-                  style={{
-                    background: `linear-gradient(rgb(${style.top.join(' ')}) 45%, rgb(${style.side.join(' ')}) 45%)`,
-                  }}
-                />
+                <BlockSwatch letter={letter} />
               </button>
             ))}
             <button
@@ -160,12 +204,20 @@ function Editor() {
             >
               <PixelIcon name="cross" color="var(--bad)" />
             </button>
+            <button
+              type="button"
+              className={styles.block}
+              aria-pressed={tool === PICKER}
+              aria-label="Pipette"
+              title="Pipette"
+              onClick={() => {
+                setTool(PICKER);
+              }}
+            >
+              <PixelIcon name="search" />
+            </button>
           </div>
-          <p className={ui.muted}>
-            {tool === ERASER
-              ? 'Gomme : touche un bloc pour le retirer.'
-              : `${PALETTE.find(({ letter }) => letter === tool)?.name ?? ''} : touche une face pour poser. Clic droit pour retirer.`}
-          </p>
+          <p className={ui.muted}>{describeTool(tool)}</p>
         </div>
         <div className={ui.section}>
           <h2>Modèles</h2>
@@ -210,8 +262,16 @@ function Editor() {
           </p>
         </div>
       </div>
+      <Quote build={build} />
     </section>
   );
+}
+
+function describeTool(tool: string): string {
+  if (tool === ERASER) return 'Gomme : touche un bloc pour le retirer.';
+  if (tool === PICKER) return "Pipette : touche un bloc de l'île pour le reprendre.";
+  const name = PALETTE.find(({ letter }) => letter === tool)?.name ?? '';
+  return `${name} : touche une face pour poser. Clic droit pour retirer, Alt et clic pour reprendre un bloc.`;
 }
 
 interface ViewButtonsProps {

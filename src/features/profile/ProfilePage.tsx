@@ -20,6 +20,7 @@ import {
 } from '@/domain/merchants';
 import { setMe, useMe } from '@/features/me/meStore';
 import {
+  formatRank,
   formatAgo,
   formatCompact,
   formatCompactMoney,
@@ -192,6 +193,14 @@ function Rankings({ name }: { name: string }) {
         <h2>Palmarès</h2>
         <p className={ui.muted}>
           Ses places dans les 100 premiers du serveur, relevées {formatAgo(data.updatedAt)}.
+          {rankings.length > 0 && (
+            <>
+              {' '}
+              <Link to={`/ciel?${new URLSearchParams({ joueur: name }).toString()}`}>
+                Voir son étoile
+              </Link>
+            </>
+          )}
         </p>
       </header>
       {rankings.length > 0 && (
@@ -204,7 +213,7 @@ function Rankings({ name }: { name: string }) {
           {rankings.map(({ board, label, rank, score, toNext }) => (
             <li key={board} className={styles.ranking}>
               <span className={`${styles.rank} ${rank <= 3 ? styles.podium : ''}`}>
-                {rank === 1 ? '1er' : `${rank}e`}
+                {formatRank(rank)}
               </span>
               <div>
                 <p>{label}</p>
@@ -212,7 +221,7 @@ function Rankings({ name }: { name: string }) {
                   {formatCompact(score)}
                   {toNext !== null &&
                     toNext > 0 &&
-                    `, ${formatCompact(toNext)} de moins que le ${rank === 2 ? '1er' : `${rank - 1}e`}`}
+                    `, ${formatCompact(toNext)} de moins que le ${formatRank(rank - 1)}`}
                 </p>
               </div>
             </li>

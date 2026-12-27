@@ -54,6 +54,18 @@
   stroke-width: 2.6;
 }
 
+.wedge {
+  cursor: pointer;
+}
+
+.wedge:hover .category {
+  fill: var(--gold);
+}
+
+.wedge:hover .sector {
+  stroke-width: 4.5;
+}
+
 .category {
   fill: #d8e7dd;
   font: 400 9.5px var(--display);

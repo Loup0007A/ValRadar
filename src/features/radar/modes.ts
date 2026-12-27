@@ -1,5 +1,11 @@
 import type { Echo, RadarMode } from '@/domain/radar';
-import { formatChange, formatPercent, plural } from '@/lib/format';
+import {
+  formatChange,
+  formatCompactMoney,
+  formatNumber,
+  formatPercent,
+  plural,
+} from '@/lib/format';
 
 interface ModeText {
   label: string;
@@ -33,7 +39,19 @@ export const MODES: Record<RadarMode, ModeText> = {
     closest: 'Les plus bradées',
     empty: 'Aucune offre sous le prix conseillé avec ces filtres.',
     ring: (discount) => `−${formatPercent(discount)}`,
-    describe: ({ value, owner }) => `${formatChange(-value)} chez ${owner ?? 'un joueur'}`,
+    describe: ({ value, offer }) => `${formatChange(-value)} chez ${offer?.owner ?? 'un joueur'}`,
+  },
+  reventes: {
+    label: 'Reventes',
+    explanation:
+      "Au centre, ce qu'un shop vend et qu'un autre rachète bien plus cher. Les gros échos rapportent le plus au total.",
+    closest: 'Les plus rentables',
+    empty: 'Aucune revente rentable avec ces filtres.',
+    ring: (multiplier) => `×${formatNumber(multiplier)}`,
+    describe: ({ resale }) =>
+      resale
+        ? `Revendre à ${resale.to.owner} : +${formatCompactMoney(resale.totalProfit)} en tout`
+        : '',
   },
   prix: {
     label: 'Prix qui bougent',

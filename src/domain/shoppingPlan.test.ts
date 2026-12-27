@@ -18,6 +18,7 @@ const entry = (itemId: string, quantity: number, receipts: Receipt[] = []): List
   itemId,
   name: itemId,
   quantity,
+  maxPrice: null,
   receipts,
 });
 const cactus = (quantity: number, receipts?: Receipt[]) =>
@@ -70,5 +71,17 @@ it('garde les objets disparus dans la liste', () => {
   expect(plan([entry('stick--baton', 3)]).statuses[0]).toMatchObject({
     item: null,
     unavailable: 3,
+  });
+});
+
+it("attend une baisse plutôt que de dépasser le prix maximum d'un objet", () => {
+  const capped = { ...cactus(8), maxPrice: 11 };
+  expect(plan([capped])).toMatchObject({
+    total: 50,
+    statuses: [{ planned: 5, tooExpensive: 3, unavailable: 0, lowestPrice: 10 }],
+  });
+  expect(plan([{ ...cactus(20), maxPrice: 11 }]).statuses[0]).toMatchObject({
+    tooExpensive: 10,
+    unavailable: 5,
   });
 });

@@ -1,14 +1,14 @@
 import { expect, it } from 'vitest';
 import { shop, shopPrice } from '@/test/builders';
 import { buildCatalog } from './catalog';
-import { judgeTrade, weigh } from './barter';
+import { findMakeweights, judgeTrade, weigh } from './barter';
 import { forecastSlot, recommendStock } from './chest';
 import { describeShape } from './playerShape';
 import { scan } from './radar';
-import { mapSky } from './sky';
+import { findStar, mapSky, placeOf } from './sky';
 import { layoutTreemap } from './treemap';
-import { forecastMarket, marketTension } from './weather';
-import { decodeBuild, encodeBuild, rotate, toCell, toIndex } from './workshop';
+import { adviseDay, forecastMarket, forecastWeek, marketTension } from './weather';
+import { decodeBuild, encodeBuild, rotate, strokeCells, toCell, toIndex } from './workshop';
 
 it('remplit tout le mur, en surfaces proportionnelles', () => {
   const tiles = layoutTreemap([6, 6, 4, 3, 2, 2, 1, 0], (value) => value, 1.5);
@@ -100,7 +100,7 @@ it('capte les bonnes affaires, la plus bradée au plus près du centre', () => {
   );
   const { echoes, sectors } = scan(discounted, 'affaires');
   expect(sectors).toEqual([{ category: 'Plantes', start: 0, end: 1 }]);
-  expect(echoes.map(({ owner }) => owner)).toEqual(['Vendeur 20', 'Vendeur 60']);
+  expect(echoes.map(({ offer }) => offer?.owner)).toEqual(['Vendeur 20', 'Vendeur 60']);
 });
 
 it('pèse un échange et prévient quand un prix est incertain', () => {
@@ -151,4 +151,51 @@ it('range chaque joueur une seule fois, dans son meilleur domaine', () => {
     ['Bob', 'Fortune'],
     ['Chloé', 'Donjon'],
   ]);
+  const bob = findStar(sky, 'bo');
+  if (!bob) throw new Error('Bob introuvable');
+  expect(placeOf(sky, bob)).toMatchObject({ rank: 2, above: { name: 'Alice' }, below: null });
+  expect(findStar(sky, ' ')).toBeNull();
+});
+
+it('date les ruptures de la semaine et conseille de vendre ce qui va manquer', () => {
+  // 5 cactus en stock pour 10 vendus par jour : vides en une demi-journée.
+  const { empty, days } = forecastWeek(items, new Date(2026, 11, 26, 18));
+  expect(empty).toEqual([]);
+  expect(days).toHaveLength(7);
+  expect(days.map(({ shortages }) => shortages.length)).toEqual([0, 1, 0, 0, 0, 0, 0]);
+  expect(adviseDay(items)).toMatchObject({ sell: { item: { name: 'Cactus' } }, buy: null });
+});
+
+it('propose un appoint de la valeur qui manque, sans objet déjà posé', () => {
+  const catalog = { items, byId: new Map(items.map((item) => [item.id, item])) };
+  const names = (excluded: string[]) =>
+    findMakeweights(200, catalog, new Set(excluded), 5).map(
+      ({ item, quantity }) => `${quantity} ${item.name}`,
+    );
+  expect(names([])).toEqual(['50 Sable', '20 Cactus']);
+  expect(names(['sand--sable'])).toEqual(['20 Cactus']);
+});
+
+it('repère les reventes, la plus rentable au plus près du centre', () => {
+  const { items: market } = buildCatalog(
+    [
+      shop({ price: 10, ownerName: 'Alice' }),
+      shop({ price: 40, ownerName: 'Bob', type: 'buy' }),
+      shop({ name: 'Sable', material: 'SAND', price: 4 }),
+      shop({ name: 'Sable', material: 'SAND', price: 5, type: 'buy' }),
+    ],
+    [shopPrice('cactus:a', [10, 40]), shopPrice('sand:a', [4, 5])],
+    [],
+  );
+  const { echoes } = scan(market, 'reventes');
+  const byName = new Map(echoes.map((echo) => [echo.item.name, echo]));
+  expect(byName.get('Cactus')).toMatchObject({ value: 4, resale: { to: { owner: 'Bob' } } });
+  expect(byName.get('Cactus')?.distance).toBeLessThan(byName.get('Sable')?.distance ?? 0);
+});
+
+it("garde un geste large et symétrique à l'intérieur de l'île", () => {
+  const corner = { x: 0, y: 0, z: 0 };
+  expect(strokeCells(corner, { mirrored: false, wide: true })).toHaveLength(4);
+  const mirrored = strokeCells(corner, { mirrored: true, wide: false });
+  expect(mirrored).toEqual([corner, { x: 13, y: 0, z: 0 }]);
 });

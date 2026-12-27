@@ -1,9 +1,9 @@
 import { CATEGORIES, categoryOf, type Category } from './category';
-import { findBargains } from './deals';
+import { findBargains, findResales, type Resale } from './deals';
 import { stockDays, turnover } from './trade';
-import type { Item } from './types';
+import type { Item, Offer } from './types';
 
-export type RadarMode = 'penuries' | 'affaires' | 'prix';
+export type RadarMode = 'penuries' | 'affaires' | 'reventes' | 'prix';
 
 /** Ce que le radar capte, avant de lui donner une place. */
 interface Signal {
@@ -14,10 +14,11 @@ interface Signal {
   distance: number;
   /** Importance, qui donne la taille de l'écho. */
   weight: number;
-  /** Mesure propre au mode : jours de stock, réduction ou variation de prix. */
+  /** Mesure propre au mode : jours de stock, réduction, multiplicateur ou variation de prix. */
   value: number;
-  /** Vendeur concerné, pour une bonne affaire. */
-  owner?: string;
+  /** Offre à saisir, pour une bonne affaire ou une revente. */
+  offer?: Offer;
+  resale?: Resale;
 }
 
 export interface Echo extends Signal {
@@ -49,6 +50,8 @@ const MIN_CHANGE = 0.01;
 
 const daysToDistance = (days: number): number => Math.sqrt(Math.min(days, MAX_DAYS) / MAX_DAYS);
 const discountToDistance = (discount: number): number => 1 - discount;
+/** Revendre deux fois plus cher place à mi-chemin, dix fois plus cher presque au centre. */
+const multiplierToDistance = (multiplier: number): number => 1 / multiplier;
 const changeToDistance = (change: number): number =>
   1 - Math.min(Math.abs(change), MAX_CHANGE) / MAX_CHANGE;
 
@@ -88,8 +91,26 @@ const MODES: Record<RadarMode, { rings: Ring[]; listen: (items: readonly Item[])
         distance: discountToDistance(discount),
         weight: (fairPrice - offer.unitPrice) * offer.quantity,
         value: discount,
-        owner: offer.owner,
+        offer,
       })),
+  },
+  reventes: {
+    rings: rings([4, 2, 1.25], multiplierToDistance),
+    listen: (items) =>
+      findResales(items).map((resale) => {
+        const { item, from, to, totalProfit } = resale;
+        const multiplier = to.unitPrice / from.unitPrice;
+        return {
+          id: item.id,
+          item,
+          price: from.unitPrice,
+          distance: multiplierToDistance(multiplier),
+          weight: totalProfit,
+          value: multiplier,
+          offer: from,
+          resale,
+        };
+      }),
   },
   prix: {
     rings: rings([0.4, 0.25, 0.1], changeToDistance),

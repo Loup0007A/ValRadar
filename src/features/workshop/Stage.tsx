@@ -1,18 +1,38 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
-import { isInside, rotate, SIDE, toIndex, type Build, type Cell } from '@/domain/workshop';
-import { drawFloor, renderBuild, SCENE, targetAt, type Ghost, type View } from './scene';
+import {
+  isInside,
+  rotate,
+  SIDE,
+  strokeCells,
+  toIndex,
+  type Brush,
+  type Build,
+  type Cell,
+} from '@/domain/workshop';
+import {
+  drawFloor,
+  renderBuild,
+  SCENE,
+  targetAt,
+  type Ghost,
+  type Target,
+  type View,
+} from './scene';
 import styles from './Stage.module.css';
 
 export const ERASER = 'gomme';
+export const PICKER = 'pipette';
+const FINE_BRUSH: Brush = { mirrored: false, wide: false };
 
 interface StageProps {
   build: Build;
   view: View;
-  /** Reflète chaque geste de l'autre côté de l'île. */
-  mirrored?: boolean;
-  /** Lettre du bloc choisi, ou la gomme. Null pour une île qu'on ne peut que regarder. */
+  brush?: Brush;
+  /** Lettre du bloc choisi, la gomme ou la pipette. Null pour une île qu'on ne peut que regarder. */
   tool: string | null;
-  onEdit: (cells: Cell[], letter: string | null) => void;
+  onEdit?: (cells: Cell[], letter: string | null) => void;
+  /** Bloc relevé par la pipette, ou par un clic avec Alt. */
+  onPick?: (letter: string) => void;
 }
 
 const MOVES: Record<string, Cell> = {
@@ -24,12 +44,8 @@ const MOVES: Record<string, Cell> = {
   PageDown: { x: 0, y: 0, z: -1 },
 };
 
-const withMirror = (cell: Cell, mirrored: boolean): Cell[] => {
-  const twin = { ...cell, x: SIDE - 1 - cell.x };
-  return mirrored ? [cell, twin] : [cell];
-};
-
-export function Stage({ build, view, mirrored = false, tool, onEdit }: StageProps) {
+export function Stage(props: StageProps) {
+  const { build, view, brush = FINE_BRUSH, tool, onEdit, onPick } = props;
   const { quarters } = view;
   const canvas = useRef<HTMLCanvasElement>(null);
   const [cursor, setCursor] = useState<Cell | null>(null);
@@ -42,8 +58,8 @@ export function Stage({ build, view, mirrored = false, tool, onEdit }: StageProp
     const context = canvas.current?.getContext('2d');
     if (!context) return;
     const ghosts =
-      cursor && tool
-        ? withMirror(cursor, mirrored).map((cell): Ghost => ({
+      cursor && tool && tool !== PICKER
+        ? strokeCells(cursor, brush).map((cell): Ghost => ({
             cell,
             kind: isErasing ? 'erase' : 'place',
             letter: tool,
@@ -52,21 +68,29 @@ export function Stage({ build, view, mirrored = false, tool, onEdit }: StageProp
     const { image } = ghosts.length > 0 ? renderBuild(build, view, ghosts) : base;
     context.putImageData(image, 0, 0);
     if (tool) drawFloor(context);
-  }, [base, build, view, cursor, tool, mirrored, isErasing]);
+  }, [base, build, view, cursor, tool, brush, isErasing]);
 
-  const aim = (event: MouseEvent<HTMLCanvasElement>): Cell | null => {
+  const targetOf = (event: MouseEvent<HTMLCanvasElement>): Target => {
     const box = event.currentTarget.getBoundingClientRect();
     const x = ((event.clientX - box.left) / box.width) * SCENE.width;
     const y = ((event.clientY - box.top) / box.height) * SCENE.height;
-    const { hit, next } = targetAt(base, x, y, quarters);
+    return targetAt(base, x, y, quarters);
+  };
+  const aim = (event: MouseEvent<HTMLCanvasElement>): Cell | null => {
+    const { hit, next } = targetOf(event);
     const cell = isErasing ? hit : next;
     return cell && isInside(cell) ? cell : null;
   };
+  const pick = (cell: Cell | null) => {
+    const letter = cell && build.get(toIndex(cell));
+    if (letter) onPick?.(letter);
+  };
   const apply = (cell: Cell | null) => {
-    if (cell && tool) onEdit(withMirror(cell, mirrored), isErasing ? null : tool);
+    if (tool === PICKER) pick(cell);
+    else if (cell && tool) onEdit?.(strokeCells(cell, brush), isErasing ? null : tool);
   };
   const erase = (cell: Cell) => {
-    onEdit(withMirror(cell, mirrored), null);
+    onEdit?.(strokeCells(cell, brush), null);
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -107,20 +131,14 @@ export function Stage({ build, view, mirrored = false, tool, onEdit }: StageProp
         setCursor(null);
       }}
       onClick={(event) => {
-        const cell = aim(event);
-        apply(cell);
+        if (event.altKey || tool === PICKER) pick(targetOf(event).hit);
+        else apply(aim(event));
         setCursor(null);
       }}
       onContextMenu={(event) => {
         if (!tool) return;
         event.preventDefault();
-        const box = event.currentTarget.getBoundingClientRect();
-        const { hit } = targetAt(
-          base,
-          ((event.clientX - box.left) / box.width) * SCENE.width,
-          ((event.clientY - box.top) / box.height) * SCENE.height,
-          quarters,
-        );
+        const { hit } = targetOf(event);
         if (hit && build.has(toIndex(hit))) erase(hit);
       }}
       onKeyDown={tool ? onKeyDown : undefined}

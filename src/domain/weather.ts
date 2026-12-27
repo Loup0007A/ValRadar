@@ -1,5 +1,13 @@
 import { CATEGORIES, categoryOf, type Category } from './category';
-import { stockDays, turnover, type Traded } from './trade';
+import {
+  findPriceMoves,
+  findShortages,
+  stockDays,
+  turnover,
+  type PriceMove,
+  type Shortage,
+  type Traded,
+} from './trade';
 import type { Item } from './types';
 
 export type Sky = 'soleil' | 'eclaircies' | 'pluie' | 'orage' | 'brouillard';
@@ -81,3 +89,60 @@ export function forecastMarket(items: readonly Item[]): Forecast[] {
 export const marketTension = (forecasts: readonly Forecast[]): number =>
   average(forecasts.map(({ tension, tradedCount }) => ({ value: tension, weight: tradedCount }))) ??
   0;
+
+export interface DayForecast {
+  date: Date;
+  /** Objets dont les shops seront vides ce jour-là, si personne ne les remplit. */
+  shortages: Shortage[];
+}
+
+export interface WeekForecast {
+  /** Déjà introuvables en shop. */
+  empty: Shortage[];
+  /** D'aujourd'hui à dans six jours. */
+  days: DayForecast[];
+}
+
+const DAY_MS = 86_400_000;
+const WEEK = 7;
+
+/** Prolonge le rythme de vente de la semaine pour dater les prochaines ruptures. */
+export function forecastWeek(items: readonly Item[], now: Date): WeekForecast {
+  const shortages = findShortages(items);
+  const dayKey = (date: Date) => date.toDateString();
+  const byDay = Map.groupBy(
+    shortages.filter(({ daysLeft }) => daysLeft > 0),
+    ({ daysLeft }) => dayKey(new Date(now.getTime() + daysLeft * DAY_MS)),
+  );
+  return {
+    empty: shortages.filter(({ daysLeft }) => daysLeft === 0),
+    days: Array.from({ length: WEEK }, (_, offset) => {
+      const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+      return { date, shortages: byDay.get(dayKey(date)) ?? [] };
+    }),
+  };
+}
+
+export interface Advice {
+  /** À mettre en vente : demandé, et bientôt introuvable. */
+  sell: Shortage | null;
+  /** À acheter : son prix vient de baisser, et une offre en profite. */
+  buy: PriceMove | null;
+  /** À laisser passer : son prix vient de grimper. */
+  wait: PriceMove | null;
+}
+
+const MIN_MOVE = 0.05;
+
+/** Un conseil de chaque sorte, sur l'objet qui brasse le plus d'argent. */
+export function adviseDay(items: readonly Item[]): Advice {
+  const moves = findPriceMoves(items).sort((a, b) => turnover(b.item) - turnover(a.item));
+  const isCheap = ({ item }: PriceMove) =>
+    (item.sellers[0]?.unitPrice ?? Infinity) < item.history.average;
+  const [sell = null] = findShortages(items);
+  return {
+    sell,
+    buy: moves.find((move) => move.change <= -MIN_MOVE && isCheap(move)) ?? null,
+    wait: moves.find(({ item, change }) => change >= MIN_MOVE && item.id !== sell?.item.id) ?? null,
+  };
+}

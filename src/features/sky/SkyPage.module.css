@@ -1,13 +1,17 @@
 .controls {
-  display: grid;
-  grid-template-columns: minmax(0, 20rem) auto;
-  gap: 0.6rem 1rem;
-  align-items: center;
-  justify-content: start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.controls > input,
+.controls > select {
+  flex: 0 1 15rem;
 }
 
 @media (width < 36rem) {
-  .controls {
-    grid-template-columns: minmax(0, 1fr);
+  .controls > input,
+  .controls > select {
+    flex-basis: 100%;
   }
 }

@@ -9,6 +9,7 @@ export const formatNumber = (value: number): string =>
   number.format(value).replaceAll('\u202f', '\u00a0');
 export const formatMoney = (value: number): string => `${formatNumber(value)}\u00a0$`;
 const compact = new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 1 });
+const weekday = new Intl.DateTimeFormat(LOCALE, { weekday: 'long' });
 const shortDate = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' });
 
 /** 1,5 M$ : pour les axes et les totaux, où le détail gêne la lecture. */
@@ -19,6 +20,11 @@ export const formatCompactMoney = (value: number): string =>
 export const formatCompact = (value: number): string =>
   value < 100_000 ? formatNumber(value) : compact.format(value);
 export const formatShortDate = (date: number | string): string => shortDate.format(new Date(date));
+/** « Mardi ». */
+export const formatWeekday = (date: Date): string => {
+  const name = weekday.format(date);
+  return name.charAt(0).toUpperCase() + name.slice(1);
+};
 export const formatPercent = (value: number): string => percent.format(value);
 export const formatDate = (iso: string): string => date.format(new Date(iso));
 export const formatTime = (timestamp: number | string): string => time.format(new Date(timestamp));
@@ -50,6 +56,8 @@ export function formatGap(gap: number, more = 'au-dessus', less = 'en dessous'):
 export function formatPlaytime(seconds: number): string {
   return `${formatNumber(Math.floor(seconds / 3600))}\u00a0h`;
 }
+
+export const formatRank = (rank: number): string => (rank === 1 ? '1er' : `${rank}e`);
 
 export function plural(count: number, singular: string, many = `${singular}s`): string {
   return `${formatNumber(count)}\u00a0${count < 2 ? singular : many}`;

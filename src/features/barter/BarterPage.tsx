@@ -8,11 +8,13 @@ import { PixelIcon } from '@/components/pixel/PixelIcon';
 import { judgeTrade, weigh, type Load, type Pan, type Verdict } from '@/domain/barter';
 import type { Catalog } from '@/domain/catalog';
 import { parseList } from '@/domain/parseList';
+import { QuantityInput } from '@/features/list/QuantityInput';
 import { decodeLoads, encodeLoads } from '@/features/list/shareList';
 import { formatMoney, formatNumber, formatPercent } from '@/lib/format';
 import { usePageTitle } from '@/lib/usePageTitle';
 import ui from '@/styles/ui.module.css';
 import styles from './BarterPage.module.css';
+import { Balancer } from './Balancer';
 import { Scale } from './Scale';
 
 export function BarterPage() {
@@ -43,27 +45,40 @@ function Barter({ catalog }: { catalog: Catalog }) {
   const received = weigh(loadsOf('recois'), moneyOf('recois'), catalog);
   const verdict = judgeTrade(given, received);
 
-  const setParam = (key: string, value: string) => {
+  const update = (changes: Record<string, string>) => {
     setParams(
       (previous) => {
         const next = new URLSearchParams(previous);
-        if (value) next.set(key, value);
-        else next.delete(key);
+        for (const [key, value] of Object.entries(changes)) {
+          if (value) next.set(key, value);
+          else next.delete(key);
+        }
         return next;
       },
       { replace: true, preventScrollReset: true },
     );
   };
+  const setLoads = (side: Side, loads: Load[]) => {
+    update({ [side]: encodeLoads(loads) });
+  };
+  const setMoney = (side: Side, money: number) => {
+    update({ [MONEY_KEYS[side]]: money > 0 ? String(money) : '' });
+  };
+  const isEmpty = [given, received].every(({ loads, money }) => loads.length === 0 && money === 0);
+  // L'appoint va sur le plateau le plus léger.
+  const lighter: Side = verdict.gain > 0 ? 'donne' : 'recois';
+  const lighterPan = lighter === 'donne' ? given : received;
+
   const editor = (side: Side, title: string, pan: Pan) => (
     <PanEditor
       title={title}
       pan={pan}
       catalog={catalog}
       onLoads={(loads) => {
-        setParam(side, encodeLoads(loads));
+        setLoads(side, loads);
       }}
       onMoney={(money) => {
-        setParam(MONEY_KEYS[side], money > 0 ? String(money) : '');
+        setMoney(side, money);
       }}
     />
   );
@@ -72,6 +87,48 @@ function Barter({ catalog }: { catalog: Catalog }) {
     <>
       <Scale given={given} received={received} tilt={verdict.tilt} />
       <Outcome verdict={verdict} given={given} received={received} />
+      {!isEmpty && (
+        <div className={ui.actions}>
+          <button
+            type="button"
+            className={ui.buttonQuiet}
+            onClick={() => {
+              update({
+                donne: params.get('recois') ?? '',
+                recois: params.get('donne') ?? '',
+                [MONEY_KEYS.donne]: params.get(MONEY_KEYS.recois) ?? '',
+                [MONEY_KEYS.recois]: params.get(MONEY_KEYS.donne) ?? '',
+              });
+            }}
+          >
+            <PixelIcon name="turn" />
+            Inverser les plateaux
+          </button>
+          <button
+            type="button"
+            className={ui.buttonQuiet}
+            onClick={() => {
+              setParams({}, { replace: true, preventScrollReset: true });
+            }}
+          >
+            Tout vider
+          </button>
+        </div>
+      )}
+      {!isEmpty && !verdict.isFair && verdict.unpriced.length === 0 && (
+        <Balancer
+          title={lighter === 'donne' ? 'Pour équilibrer, ajoute' : 'Pour équilibrer, demande'}
+          gap={Math.abs(verdict.gain)}
+          catalog={catalog}
+          excluded={[...given.loads, ...received.loads].map(({ item }) => item.id)}
+          onMoney={(money) => {
+            setMoney(lighter, lighterPan.money + money);
+          }}
+          onLoad={(load) => {
+            setLoads(lighter, [...loadsOf(lighter), load]);
+          }}
+        />
+      )}
       <div className={ui.columns}>
         {editor('donne', 'Tu donnes', given)}
         {editor('recois', 'Tu reçois', received)}
@@ -109,7 +166,7 @@ function Outcome({ verdict, given, received }: OutcomeProps) {
         <p>
           {isFair
             ? `Moins de ${formatPercent(0.05)} d'écart entre les deux plateaux.`
-            : `${formatMoney(Math.round(Math.abs(gain)))} d'écart, soit ${formatPercent(Math.abs(tilt))}. Pour équilibrer, ${isWinning ? 'ajoute' : 'demande'} cette somme.`}
+            : `${formatMoney(Math.round(Math.abs(gain)))} d'écart, soit ${formatPercent(Math.abs(tilt))}.`}
         </p>
         {isUnsure && (
           <p className={ui.muted}>Prudence : au moins un prix repose sur peu de données.</p>
@@ -141,7 +198,6 @@ interface PanEditorProps {
 
 function PanEditor({ title, pan, catalog, onLoads, onMoney }: PanEditorProps) {
   const [text, setText] = useState('');
-  const [money, setMoney] = useState(pan.money > 0 ? String(pan.money) : '');
   const lines = parseList(text, catalog.items);
   const loads = pan.loads.map(({ item, quantity }): Load => ({ itemId: item.id, quantity }));
 
@@ -199,9 +255,19 @@ function PanEditor({ title, pan, catalog, onLoads, onMoney }: PanEditorProps) {
           {pan.loads.map(({ item, quantity, value }) => (
             <li key={item.id}>
               <ItemSprite material={item.material} size={24} />
-              <span>
-                {formatNumber(quantity)} × {item.name}
-              </span>
+              <span>{item.name}</span>
+              <QuantityInput
+                key={quantity}
+                label={`Quantité de ${item.name}`}
+                quantity={quantity}
+                onChange={(next) => {
+                  onLoads(
+                    loads.map((load) =>
+                      load.itemId === item.id ? { ...load, quantity: next } : load,
+                    ),
+                  );
+                }}
+              />
               <span className={ui.muted}>
                 {value === null ? 'prix inconnu' : formatMoney(Math.round(value))}
               </span>
@@ -226,9 +292,8 @@ function PanEditor({ title, pan, catalog, onLoads, onMoney }: PanEditorProps) {
           min={0}
           step="any"
           placeholder="0"
-          value={money}
+          value={pan.money > 0 ? pan.money : ''}
           onChange={(event) => {
-            setMoney(event.target.value);
             onMoney(Number(event.target.value) || 0);
           }}
         />

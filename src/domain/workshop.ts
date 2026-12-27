@@ -31,6 +31,32 @@ export function rotate({ x, y, z }: Cell, quarters: number): Cell {
   return cell;
 }
 
+export interface Brush {
+  /** Reflète chaque geste de l'autre côté de l'île. */
+  mirrored: boolean;
+  /** Carré de 3 blocs de côté, à plat. */
+  wide: boolean;
+}
+
+/** Cases touchées par un geste, la case visée en premier. */
+export function strokeCells(cell: Cell, { mirrored, wide }: Brush): Cell[] {
+  const reach = wide ? [0, -1, 1] : [0];
+  const cells = reach.flatMap((dx) =>
+    reach.map((dy) => ({ x: cell.x + dx, y: cell.y + dy, z: cell.z })),
+  );
+  const twins = mirrored ? cells.map(({ x, y, z }) => ({ x: SIDE - 1 - x, y, z })) : [];
+  return [...cells, ...twins].filter(isInside);
+}
+
+/** Nombre de blocs de chaque sorte, les plus nombreux d'abord. */
+export function countBlocks(build: Build): { letter: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const letter of build.values()) counts.set(letter, (counts.get(letter) ?? 0) + 1);
+  return [...counts]
+    .map(([letter, count]) => ({ letter, count }))
+    .sort((a, b) => b.count - a.count);
+}
+
 const EMPTY = '_';
 
 /**

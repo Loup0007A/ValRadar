@@ -1,0 +1,43 @@
+.card {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1rem;
+  background: var(--panel);
+  box-shadow: var(--bevel-out);
+}
+
+.header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.8rem;
+  align-items: center;
+}
+
+.header h2 {
+  overflow-wrap: anywhere;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: none;
+  color: var(--muted);
+}
+
+.close:hover {
+  color: var(--text);
+}
+
+.rankings li {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  align-items: baseline;
+}
+
+.rankings strong {
+  color: var(--gold);
+  font: 400 1.4rem/1.2 var(--display);
+}

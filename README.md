@@ -21,15 +21,15 @@ Site non officiel, sans lien avec Valane, Mojang ou Microsoft.
 | `/guildes/:id`     | Membres, banque et alliés                                                                                                            |
 | `/moi`             | Conseils sur ses propres shops, objets suivis et alertes de prix                                                                     |
 | `/duel`            | Comparaison de deux joueurs, partageable par son adresse                                                                             |
-| `/liste`           | Liste de courses autonome : texte libre, choix des vendeurs, budget, achats à cocher, retours en stock                               |
+| `/liste`           | Liste de courses autonome : texte libre, choix des vendeurs, budget, prix maximum par objet, achats à cocher, alertes                |
 | `/jeu`             | « Plus cher ou moins cher ? », avec les vrais prix                                                                                   |
 | `/outils`          | Tous les outils                                                                                                                      |
-| `/radar`           | Radar du marché, `?mode=penuries`, `affaires` ou `prix`                                                                              |
-| `/balance`         | Balance de troc, partageable par son adresse                                                                                         |
-| `/meteo`           | Tension de chaque catégorie, entre acheteurs et vendeurs                                                                             |
-| `/ciel`            | Joueurs classés, en constellations selon leur point fort                                                                             |
+| `/radar`           | Radar du marché, `?mode=penuries`, `affaires`, `reventes` ou `prix`, sur tout le marché ou une seule catégorie                       |
+| `/balance`         | Balance de troc, partageable par son adresse, avec des appoints proposés pour équilibrer                                             |
+| `/meteo`           | Conseils du jour, ruptures prévues sur 7 jours et tension de chaque catégorie                                                        |
+| `/ciel`            | Joueurs classés, en constellations : `?joueur=`, `?domaine=` pour s'approcher, `?guilde=` pour relier ses membres                    |
 | `/shop`            | Shop virtuel : revenu estimé d'un coffre rempli à son goût                                                                           |
-| `/atelier`         | Éditeur d'île en blocs, partageable par lien (`?ile=`) ou en image                                                                   |
+| `/atelier`         | Éditeur d'île en blocs, partageable par lien (`?ile=`) ou en image, avec son prix en jeu                                             |
 
 La touche `/` ou Ctrl+K ouvre la recherche partout. Pseudo, liste, suivi, coffre, île et record
 restent dans le navigateur.
