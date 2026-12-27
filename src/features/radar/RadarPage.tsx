@@ -67,7 +67,9 @@ function Radar({ catalog, mode }: { catalog: Catalog; mode: RadarMode }) {
   const [reach, setReach] = useState(100);
   const [selectedId, setSelectedId] = useState('');
   const { ring, describe, closest, empty } = MODES[mode];
-  if (whole.echoes.length === 0) return <Notice>{empty}</Notice>;
+  if (whole.echoes.length === 0) {
+    return <Notice>Rien à capter dans ce mode pour l'instant. Essaie les autres.</Notice>;
+  }
 
   // Curseur logarithmique : les prix vont de quelques centimes à plusieurs millions.
   const prices = whole.echoes.map(({ price }) => price);
