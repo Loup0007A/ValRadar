@@ -23,6 +23,7 @@ import {
   formatTime,
 } from '@/lib/format';
 import { usePageTitle } from '@/lib/usePageTitle';
+import { categoryColor } from '@/components/pixel/categoryColors';
 import ui from '@/styles/ui.module.css';
 import { MarketWall } from './MarketWall';
 
@@ -83,6 +84,7 @@ function Overview({ catalog: { items } }: { catalog: Catalog }) {
                 label: <Link to={`/objets/${item.id}`}>{item.name}</Link>,
                 value: turnover(item),
                 text: formatCompactMoney(turnover(item)),
+                color: categoryColor(categoryOf(item.material)),
               }))}
             />
           </div>
@@ -195,7 +197,13 @@ function sellersByCategory(items: readonly Item[]) {
       items.filter(({ material }) => categoryOf(material) === category),
       ({ sellers }) => sellers.length,
     );
-    return { key: category, label: category, value: count, text: formatNumber(count) };
+    return {
+      key: category,
+      label: category,
+      value: count,
+      text: formatNumber(count),
+      color: categoryColor(category),
+    };
   }).sort((a, b) => b.value - a.value);
 }
 

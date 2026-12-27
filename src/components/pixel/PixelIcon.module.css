@@ -13,6 +13,11 @@
   box-shadow: var(--bevel-in);
 }
 
+/* Hors de l'accueil, le fond de la case prend un peu de la couleur de la catégorie. */
+:global([data-biome]) .slot {
+  background: color-mix(in oklab, var(--tone, var(--slot)) 24%, var(--slot));
+}
+
 .large {
   width: 5.5rem;
   height: 5.5rem;

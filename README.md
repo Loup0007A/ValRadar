@@ -44,6 +44,13 @@ npm run dev      # serveur local
 npm run check    # format, lint, tests, types et build : la même chose que la CI
 ```
 
+### Un univers par famille de pages
+
+`app/biomes.ts` associe chaque page à un univers : mine, bazar, port, archipel, village, forge ou
+forêt. `styles/biomes.css` lui donne une bannière et une teinte, dont toute la palette découle à
+clarté constante. Utiliser `--accent`, `--heading` et `--panel` plutôt qu'une couleur fixe suffit
+pour suivre l'univers de la page. L'accueil garde la palette de base.
+
 ### Pas de trajet
 
 Les îles de Valane sont séparées par des barrières : des coordonnées ou un itinéraire n'y servent à
@@ -100,7 +107,7 @@ src/
   styles/      couleurs et briques visuelles communes
   app/         routes et mise en page
 collector/     relevé des données, lancé par GitHub
-tools/         copie de secours des relevés, et dans scene/ le dessin de la bannière, bloc par bloc (`npm run art`)
+tools/         copie de secours des relevés, et dans scene/ le dessin des bannières, bloc par bloc (`npm run art`)
 ```
 
 `domain/` ne dépend ni de React ni du réseau : c'est là que se trouvent les règles à modifier et à

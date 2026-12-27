@@ -25,7 +25,8 @@
 }
 
 .lead {
-  max-width: 65ch;
+  /* Assez court pour ne pas passer sur l'île de la bannière. */
+  max-width: 33rem;
   color: var(--muted);
 }
 
@@ -81,7 +82,7 @@
 .buttonQuiet[aria-pressed='true'] {
   background: var(--slot);
   box-shadow: var(--bevel-in);
-  color: var(--gold);
+  color: var(--accent);
 }
 
 .buttonQuiet:active {

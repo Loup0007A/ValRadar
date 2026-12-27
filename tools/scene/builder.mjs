@@ -1,11 +1,11 @@
-/** Construit le marché flottant, bloc par bloc. x va vers la droite, y vers la gauche, z vers le haut. */
+/** Outils pour poser des blocs. x va vers la droite, y vers la gauche, z vers le haut. */
 
-const noise = (x, y, seed = 0) => {
+export const noise = (x, y, seed = 0) => {
   const value = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
   return value - Math.floor(value);
 };
 
-export function buildWorld({ snow }) {
+export function createBuilder({ snow = false } = {}) {
   const blocks = new Map();
   const lights = [];
   const put = (x, y, z, type) => blocks.set(`${x},${y},${z}`, { x, y, z, type });
@@ -15,14 +15,16 @@ export function buildWorld({ snow }) {
     lights.push({ x, y, z });
   };
 
-  const island = (cx, cy, z, rx, ry, depth, seed) => {
+  /** `skin` : dessus, sous-couche et roche de l'île. */
+  const island = (cx, cy, z, rx, ry, depth, seed, skin = ['grass', 'dirt', 'stone']) => {
+    const [top, soil, rock] = skin;
     for (let x = -rx - 1; x <= rx + 1; x++) {
       for (let y = -ry - 1; y <= ry + 1; y++) {
         const distance = Math.hypot(x / rx, y / ry) + (noise(x, y, seed) - 0.5) * 0.22;
         if (distance > 1) continue;
         const bottom = Math.round((1 - distance) * depth + noise(y, x, seed) * 2.2) + 1;
-        put(cx + x, cy + y, z, snow && noise(x, y, seed + 5) > 0.22 ? 'snow' : 'grass');
-        for (let d = 1; d <= bottom; d++) put(cx + x, cy + y, z - d, d < 3 ? 'dirt' : 'stone');
+        put(cx + x, cy + y, z, snow && noise(x, y, seed + 5) > 0.22 ? 'snow' : top);
+        for (let d = 1; d <= bottom; d++) put(cx + x, cy + y, z - d, d < 3 ? soil : rock);
       }
     }
   };
@@ -99,42 +101,73 @@ export function buildWorld({ snow }) {
     lights.push({ x: x + 7, y: y + 3, z: z + 3 }, { x: x + 3, y: y + 7, z: z + 3 });
   };
 
-  island(0, 0, 0, 15, 13, 9, 1);
-  for (let i = -13; i <= 13; i++) {
-    for (const j of [0, 1]) {
-      if (has(i, j, 0)) put(i, j, 0, 'path');
-      if (has(j, i, 0)) put(j, i, 0, 'path');
+  /** Bloc lumineux coloré, comme un cristal ou de la lave. */
+  const glowing = (x, y, z, type, color) => {
+    put(x, y, z, type);
+    lights.push({ x, y, z, color: color.map((v) => v / 255), glow: color });
+  };
+
+  const column = (x, y, z, height, type) => {
+    for (let h = 1; h <= height; h++) put(x, y, z + h, type);
+  };
+
+  const box = ([x0, x1], [y0, y1], [z0, z1], type) => {
+    for (let x = x0; x <= x1; x++) {
+      for (let y = y0; y <= y1; y++) {
+        for (let z = z0; z <= z1; z++) put(x, y, z, type);
+      }
     }
-  }
-  house(-10, -9, 0);
-  stall(3, -8, 0, 'red', ['gold', 'emerald', 'gold']);
-  stall(5, 4, 0, 'green', ['emerald', 'diamond', 'red']);
-  stall(-9, 4, 0, 'blue', ['wheat', 'red', 'wheat']);
-  tree(12, 1, 0, 5);
-  tree(-12, -1, 0, 5);
-  tree(1, -11, 0, 6);
-  tree(-1, 11, 0, 4);
-  for (const [x, y] of [
-    [3, 2],
-    [-2, -2],
-    [2, 10],
-    [10, -1],
-  ]) {
-    put(x, y, 1, 'post');
-    put(x, y, 2, 'post');
-    lantern(x, y, 3);
-  }
+  };
 
-  island(-25, 5, -6, 4, 4, 5, 7);
-  tree(-25, 5, -6, 4);
-  island(-15, 28, -12, 3, 3, 4, 9);
-  lantern(-15, 28, -11);
-  island(24, -10, 4, 5, 4, 5, 12);
-  tree(25, -11, 4, 5);
-  put(22, -8, 5, 'post');
-  lantern(22, -8, 6);
-  // Le tout premier bloc, celui par lequel commence chaque partie.
-  put(-34, 23, -3, snow ? 'snow' : 'grass');
+  const palm = (x, y, z, height) => {
+    column(x, y, z, height, 'log');
+    const top = z + height + 1;
+    put(x, y, top, 'palm');
+    for (const [dx, dy] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      put(x + dx, y + dy, top, 'palm');
+      put(x + dx * 2, y + dy * 2, top, 'palm');
+      put(x + dx * 3, y + dy * 3, top - 1, 'palm');
+    }
+  };
 
-  return { blocks: [...blocks.values()], has, lights };
+  /** Petit personnage de blocs, tourné vers nous. */
+  const figure = (x, y, z, shirt) => {
+    for (const dx of [0, 1]) {
+      column(x + dx, y, z, 2, 'blue');
+      box([x + dx, x + dx], [y, y], [z + 3, z + 5], shirt);
+      box([x + dx, x + dx], [y, y], [z + 6, z + 7], 'skin');
+      put(x + dx, y, z + 8, 'hair');
+    }
+    for (const dx of [-1, 2]) {
+      put(x + dx, y, z + 5, shirt);
+      put(x + dx, y, z + 4, 'skin');
+    }
+  };
+
+  const post = (x, y, z, height) => {
+    column(x, y, z, height, 'post');
+    lantern(x, y, z + height + 1);
+  };
+
+  return {
+    put,
+    has,
+    lantern,
+    island,
+    tree,
+    stall,
+    house,
+    glowing,
+    column,
+    box,
+    palm,
+    figure,
+    post,
+    finish: () => ({ blocks: [...blocks.values()], has, lights }),
+  };
 }

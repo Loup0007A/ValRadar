@@ -4,6 +4,7 @@ import { ItemLink } from '@/components/ItemLink';
 import { ItemPrice } from '@/components/ItemPrice';
 import { MarketView } from '@/components/MarketView';
 import { Notice } from '@/components/Notice';
+import { categoryColor } from '@/components/pixel/categoryColors';
 import { searchItems, type Catalog } from '@/domain/catalog';
 import { CATEGORIES, categoryOf } from '@/domain/category';
 import type { Item } from '@/domain/types';
@@ -86,7 +87,7 @@ export function ItemsPage() {
           </select>
         </div>
         <div className={styles.categories} role="group" aria-label="Catégories">
-          {['', ...CATEGORIES].map((name) => (
+          {(['', ...CATEGORIES] as const).map((name) => (
             <button
               key={name}
               type="button"
@@ -96,6 +97,9 @@ export function ItemsPage() {
                 setParam('categorie', name);
               }}
             >
+              {name !== '' && (
+                <span className={styles.swatch} style={{ background: categoryColor(name) }} />
+              )}
               {name || 'Tout'}
             </button>
           ))}

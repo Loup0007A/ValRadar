@@ -15,3 +15,14 @@
 .tool:hover {
   filter: brightness(1.15);
 }
+
+/* Hors de l'accueil, chaque outil a une case à sa couleur. */
+:global([data-biome]) .icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  background: color-mix(in oklab, var(--tone) 26%, var(--slot));
+  box-shadow: var(--bevel-in);
+}

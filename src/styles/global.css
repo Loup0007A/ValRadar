@@ -17,6 +17,9 @@
   --bad: #f08a78;
   --gold: #f2c65a;
   --chart: #36a86c;
+  /* Chiffres clés et choix actifs, puis titres de section : chaque univers a les siens. */
+  --accent: var(--gold);
+  --heading: var(--text);
   --action: #27774b;
   --action-light: #4aa873;
   --action-dark: #154a2d;
@@ -81,6 +84,7 @@ h1 {
 }
 
 h2 {
+  color: var(--heading);
   font-size: 1.95rem;
 }
 

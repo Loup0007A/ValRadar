@@ -11,12 +11,20 @@
 }
 
 .category {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   min-height: 2.5rem;
   padding: 0.3rem 0.85rem;
   border: 0;
   background: var(--panel);
   box-shadow: var(--bevel-out);
   font-size: 0.95rem;
+}
+
+.swatch {
+  width: 0.7rem;
+  height: 0.7rem;
 }
 
 .category:hover {
@@ -26,7 +34,7 @@
 .category[aria-pressed='true'] {
   background: var(--slot);
   box-shadow: var(--bevel-in);
-  color: var(--gold);
+  color: var(--accent);
   font-weight: 650;
 }
 

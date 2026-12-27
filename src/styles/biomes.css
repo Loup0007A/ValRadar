@@ -1,0 +1,78 @@
+/*
+ * Un univers par famille de pages. Chacun ne choisit que sa bannière et sa teinte : le reste de la
+ * palette en découle, à clarté constante, donc avec les mêmes contrastes partout.
+ */
+[data-biome] {
+  --ground: oklch(0.2 0.024 var(--hue));
+  --panel: oklch(0.285 0.037 var(--hue));
+  --panel-light: oklch(0.42 0.058 var(--hue));
+  --panel-dark: oklch(0.15 0.018 var(--hue));
+  --slot: oklch(0.22 0.027 var(--hue));
+  --line: oklch(0.37 0.043 var(--hue));
+  --muted: oklch(0.8 0.03 var(--hue));
+  --accent: oklch(0.85 0.115 var(--accent-hue, var(--hue)));
+  --heading: oklch(0.92 0.055 var(--accent-hue, var(--hue)));
+  --chart: oklch(0.7 0.125 var(--accent-hue, var(--hue)));
+
+  /* Recalculés ici, car ils dépendent des couleurs ci-dessus. */
+  --bevel-out: inset 2px 2px 0 var(--panel-light), inset -2px -2px 0 var(--panel-dark);
+  --bevel-in: inset 2px 2px 0 var(--panel-dark), inset -2px -2px 0 var(--panel-light);
+}
+
+[data-biome='mine'] {
+  --hue: 205;
+  --scene: url('/art/mine.png');
+}
+
+[data-biome='bazar'] {
+  --hue: 45;
+  --accent-hue: 80;
+  --scene: url('/art/bazar.png');
+}
+
+[data-biome='port'] {
+  --hue: 258;
+  --accent-hue: 245;
+  --scene: url('/art/port.png');
+}
+
+[data-biome='archipel'] {
+  --hue: 190;
+  --accent-hue: 175;
+  --scene: url('/art/archipel.png');
+}
+
+[data-biome='village'] {
+  --hue: 300;
+  --scene: url('/art/village.png');
+}
+
+[data-biome='forge'] {
+  --hue: 25;
+  --accent-hue: 55;
+  --scene: url('/art/forge.png');
+}
+
+[data-biome='foret'] {
+  --hue: 158;
+  --accent-hue: 145;
+  --scene: url('/art/foret.png');
+}
+
+[data-season='christmas'] {
+  [data-biome='port'] {
+    --scene: url('/art/port-christmas.png');
+  }
+
+  [data-biome='archipel'] {
+    --scene: url('/art/archipel-christmas.png');
+  }
+
+  [data-biome='village'] {
+    --scene: url('/art/village-christmas.png');
+  }
+
+  [data-biome='foret'] {
+    --scene: url('/art/foret-christmas.png');
+  }
+}

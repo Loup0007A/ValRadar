@@ -9,8 +9,10 @@ export function ToolGrid() {
     <ul className={styles.grid}>
       {TOOLS.map(({ to, icon, color, title, text }) => (
         <li key={to}>
-          <Link to={to} className={`${ui.panel} ${styles.tool}`}>
-            <PixelIcon name={icon} color={color} size={48} />
+          <Link to={to} className={`${ui.panel} ${styles.tool}`} style={{ '--tone': color }}>
+            <span className={styles.icon}>
+              <PixelIcon name={icon} color={color} size={48} />
+            </span>
             <div>
               <h3>{title}</h3>
               <p className={ui.muted}>{text}</p>

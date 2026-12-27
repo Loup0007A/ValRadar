@@ -1,6 +1,6 @@
 .identity {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, max-content) 1fr;
   gap: 1rem 2rem;
   align-items: center;
 }

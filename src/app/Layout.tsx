@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router';
+import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { useMarket } from '@/api/queries';
 import { PixelIcon } from '@/components/pixel/PixelIcon';
 import { useMe } from '@/features/me/meStore';
@@ -9,6 +9,7 @@ import { useRestockNotifications, useShoppingPlan } from '@/features/list/useSho
 import { useShoppingList } from '@/features/list/shoppingListStore';
 import { formatTime, plural } from '@/lib/format';
 import ui from '@/styles/ui.module.css';
+import { biomeOf } from './biomes';
 import styles from './Layout.module.css';
 
 const LINKS = [
@@ -28,9 +29,10 @@ export function Layout() {
   useRestockNotifications(useShoppingPlan());
   const alertCount = statuses.filter(({ isTriggered }) => isTriggered).length;
   const { dataUpdatedAt } = useMarket();
+  const biome = biomeOf(useLocation().pathname);
 
   return (
-    <>
+    <div className={styles.app} data-biome={biome}>
       <header className={styles.header}>
         <div className={styles.bar}>
           <Link to="/" className={styles.brand}>
@@ -71,7 +73,7 @@ export function Layout() {
         </div>
       </footer>
       <ScrollRestoration />
-    </>
+    </div>
   );
 }
 
@@ -85,11 +87,14 @@ function Count({ value, unit }: { value: number; unit: string }) {
   );
 }
 
-/** Cadre centré de toutes les pages, sauf l'accueil dont la bannière prend toute la largeur. */
+/** Cadre de toutes les pages sauf l'accueil : le décor de leur univers, et le contenu par-dessus. */
 export function PageLayout() {
   return (
-    <main className={styles.main}>
-      <Outlet />
-    </main>
+    <div className={styles.page}>
+      <div className={styles.scene} aria-hidden />
+      <main className={styles.main}>
+        <Outlet />
+      </main>
+    </div>
   );
 }

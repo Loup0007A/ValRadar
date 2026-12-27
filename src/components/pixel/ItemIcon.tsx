@@ -1,4 +1,5 @@
 import { categoryOf, type Category } from '@/domain/category';
+import { categoryColor } from './categoryColors';
 import { PixelIcon } from './PixelIcon';
 import styles from './PixelIcon.module.css';
 import type { SpriteName } from './sprites';
@@ -80,7 +81,10 @@ export function ItemSprite({ material, size }: { material: string; size: number 
 
 export function ItemIcon({ material, large = false }: { material: string; large?: boolean }) {
   return (
-    <span className={`${styles.slot} ${large ? styles.large : ''}`}>
+    <span
+      className={`${styles.slot} ${large ? styles.large : ''}`}
+      style={{ '--tone': categoryColor(categoryOf(material)) }}
+    >
       <ItemSprite material={material} size={large ? 72 : 36} />
     </span>
   );

@@ -1,3 +1,8 @@
+.app {
+  min-height: 100vh;
+  background: var(--ground);
+}
+
 .header {
   position: relative;
   background: var(--panel);
@@ -52,7 +57,7 @@
 .link[aria-current='page'] {
   background: var(--slot);
   box-shadow: var(--bevel-in);
-  color: var(--text);
+  color: var(--accent);
 }
 
 .tools {
@@ -116,11 +121,32 @@
   display: block;
 }
 
+/* Le décor s'éteint vers la gauche, sous le titre, et vers le bas, sous le contenu. */
+.page {
+  position: relative;
+}
+
+.scene {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 22.5rem;
+  background:
+    linear-gradient(transparent 38%, var(--ground) 76%),
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--ground) 82%, transparent) 25%,
+      transparent 62%
+    ),
+    var(--scene) 50% 0 / auto 100% no-repeat;
+  image-rendering: pixelated;
+}
+
 .main {
+  position: relative;
   max-width: var(--page);
   min-height: 65vh;
   margin: 0 auto;
-  padding: 2.75rem var(--gutter) 4.5rem;
+  padding: 4rem var(--gutter) 4.5rem;
 }
 
 .footer {
@@ -140,6 +166,13 @@
 }
 
 /* Entre téléphone et grand écran, les mots suffisent : sans icônes, tout tient sur une ligne. */
+/* Au-delà de la largeur du dessin, il s'agrandit plutôt que de se répéter. */
+@media (width >= 120rem) {
+  .scene {
+    background-size: auto, auto, cover;
+  }
+}
+
 @media (48rem <= width < 70rem) {
   .link svg {
     display: none;
@@ -167,6 +200,18 @@
     min-height: 3.6rem;
     padding: 0.3rem 0;
     font-size: 0.8rem;
+  }
+
+  /* L'île passe au-dessus du titre. */
+  .scene {
+    height: 13rem;
+    background:
+      linear-gradient(transparent 35%, var(--ground) 88%),
+      var(--scene) 73% 0 / auto 100% no-repeat;
+  }
+
+  .main {
+    padding-top: 8rem;
   }
 
   .footer {

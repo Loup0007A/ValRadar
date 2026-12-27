@@ -73,7 +73,7 @@ function Identity({ player: { player: name, seen, guild } }: { player: ApiPlayer
   const isMe = me.toLowerCase() === name.toLowerCase();
   const opponent = me && !isMe ? me : '';
   return (
-    <header className={`${ui.panel} ${styles.identity}`}>
+    <header className={styles.identity}>
       <PlayerBody key={name} name={name} />
       <div className={ui.header}>
         <h1>{name}</h1>

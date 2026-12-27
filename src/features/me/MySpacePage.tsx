@@ -27,7 +27,7 @@ export function MySpacePage() {
   const me = useMe();
   return (
     <div className={ui.page}>
-      <header className={ui.titleRow}>
+      <header className={ui.header}>
         <h1>Mon espace</h1>
         {me && (
           <div className={ui.actions}>
